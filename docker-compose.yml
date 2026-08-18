@@ -1,0 +1,123 @@
+# Local / self-hosted deployment.
+#
+#   cp .env.example .env && $EDITOR .env       # set SECRET_KEY, ADMIN_PASSWORD
+#   docker compose up --build
+#
+# Four services: the database, the web application, a scheduler that drains the
+# notification queue, and the MCP server. The MCP server is in the default
+# profile but its port is bound to loopback -- expose it deliberately, not by
+# accident.
+
+name: statuspage
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: statuspage
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: statuspage
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    # Never published. The database is reachable only on the compose network.
+    expose:
+      - '5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U statuspage -d statuspage']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://statuspage:${POSTGRES_PASSWORD}@db:5432/statuspage
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      SECRET_KEY: ${SECRET_KEY:?generate with: openssl rand -base64 32}
+      JOB_TOKEN: ${JOB_TOKEN:?generate with: openssl rand -base64 32}
+      # Behind exactly one reverse proxy. Set to 0 if nothing fronts this
+      # container: trusting a hop that does not exist lets a client spoof its
+      # own IP through X-Forwarded-For and walk past the rate limiter.
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-console}
+      EMAIL_FROM: ${EMAIL_FROM:-status@example.com}
+      EMAIL_API_URL: ${EMAIL_API_URL:-}
+      EMAIL_API_KEY: ${EMAIL_API_KEY:-}
+      ADMIN_IP_ALLOWLIST: ${ADMIN_IP_ALLOWLIST:-}
+    ports:
+      - '${WEB_PORT:-3000}:3000'
+    read_only: true
+    tmpfs:
+      # Next.js writes a cache directory on boot even with every route dynamic;
+      # a read-only root filesystem needs somewhere for it to go.
+      - /tmp
+      - /app/apps/web/.next/cache
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  # Drives the notification queue. Deliberately an HTTP call rather than an
+  # in-process timer: it is the same mechanism a serverless deployment uses
+  # (Vercel Cron hitting the same endpoint), so there is one code path to reason
+  # about instead of two.
+  scheduler:
+    image: alpine:3.20
+    restart: unless-stopped
+    depends_on:
+      - web
+    environment:
+      JOB_TOKEN: ${JOB_TOKEN}
+      INTERVAL: ${DISPATCH_INTERVAL_SECONDS:-30}
+    command:
+      - /bin/sh
+      - -c
+      - |
+        apk add --no-cache curl >/dev/null
+        while true; do
+          curl -fsS -X POST http://web:3000/api/v1/jobs/dispatch \
+            -H "X-Job-Token: $$JOB_TOKEN" >/dev/null 2>&1 || true
+          sleep "$$INTERVAL"
+        done
+    security_opt:
+      - no-new-privileges:true
+
+  mcp:
+    build:
+      context: .
+      dockerfile: apps/mcp/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - web
+    environment:
+      STATUSPAGE_URL: http://web:3000
+      STATUSPAGE_API_KEY: ${STATUSPAGE_API_KEY:?issue a key in /admin/keys, then set it in .env}
+      STATUSPAGE_MCP_TRANSPORT: http
+      # Read-only unless you consciously decide otherwise. See docs/MCP.md.
+      STATUSPAGE_MCP_MODE: ${STATUSPAGE_MCP_MODE:-read-only}
+      MCP_HTTP_HOST: 0.0.0.0
+      MCP_HTTP_TOKEN: ${MCP_HTTP_TOKEN:?generate with: openssl rand -base64 32}
+      MCP_ALLOWED_ORIGINS: ${MCP_ALLOWED_ORIGINS:-}
+    ports:
+      # Loopback only. Put it behind your own TLS terminator to expose it.
+      - '127.0.0.1:${MCP_PORT:-8787}:8787'
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  db-data:

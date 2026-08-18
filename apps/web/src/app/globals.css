@@ -1,0 +1,197 @@
+/*
+ * Hand-written CSS rather than a utility framework.
+ *
+ * A status page is the one service that has to render when everything else is
+ * broken, so its critical path is deliberately small: no CSS-in-JS runtime, no
+ * external font, no icon library. The whole stylesheet is a few kilobytes and
+ * ships with the document.
+ */
+
+:root {
+  --bg: #ffffff;
+  --bg-subtle: #f7f8fa;
+  --border: #e3e6ea;
+  --text: #172b4d;
+  --text-muted: #6b778c;
+  --brand: #2f6fed;
+
+  --operational: #2aa06a;
+  --degraded: #e2b203;
+  --partial: #e8801f;
+  --major: #d64545;
+  --maintenance: #4a7fd6;
+
+  --radius: 8px;
+  --shadow: 0 1px 2px rgba(9, 30, 66, 0.08), 0 0 1px rgba(9, 30, 66, 0.12);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181f;
+    --bg-subtle: #1c222c;
+    --border: #2c3542;
+    --text: #e6edf7;
+    --text-muted: #9aa8bd;
+    --shadow: none;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-subtle);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+a { color: var(--brand); }
+
+.shell {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+}
+
+.masthead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.masthead h1 { font-size: 20px; margin: 0; }
+.masthead nav { display: flex; gap: 16px; font-size: 14px; }
+
+.banner {
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  color: #fff;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.banner h2 { margin: 0; font-size: 19px; font-weight: 600; }
+.banner .meta { font-size: 13px; opacity: 0.9; }
+.banner[data-indicator="none"] { background: var(--operational); }
+.banner[data-indicator="minor"] { background: var(--degraded); color: #3d2f00; }
+.banner[data-indicator="major"] { background: var(--partial); }
+.banner[data-indicator="critical"] { background: var(--major); }
+.banner[data-indicator="maintenance"] { background: var(--maintenance); }
+
+.card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+.card > header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.card > .body { padding: 18px; }
+
+.component {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.component:last-child { border-bottom: none; }
+.component .name { font-weight: 500; }
+.component .description { color: var(--text-muted); font-size: 13px; margin-top: 2px; }
+.component-group-title { padding: 12px 18px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); background: var(--bg-subtle); border-bottom: 1px solid var(--border); }
+
+.status-pill { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.status-pill[data-status="operational"] { color: var(--operational); }
+.status-pill[data-status="degraded_performance"] { color: var(--degraded); }
+.status-pill[data-status="partial_outage"] { color: var(--partial); }
+.status-pill[data-status="major_outage"] { color: var(--major); }
+.status-pill[data-status="under_maintenance"] { color: var(--maintenance); }
+
+.uptime { padding: 0 18px 16px; }
+.uptime-bars { display: flex; gap: 2px; align-items: flex-end; height: 34px; }
+.uptime-bars span { flex: 1 1 0; height: 100%; border-radius: 2px; background: var(--operational); min-width: 2px; }
+.uptime-bars span[data-status="degraded_performance"] { background: var(--degraded); }
+.uptime-bars span[data-status="partial_outage"] { background: var(--partial); }
+.uptime-bars span[data-status="major_outage"] { background: var(--major); }
+.uptime-bars span[data-status="under_maintenance"] { background: var(--maintenance); }
+.uptime-bars span[data-status="unknown"] { background: var(--border); }
+.uptime-legend { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+.incident { padding: 18px; border-bottom: 1px solid var(--border); }
+.incident:last-child { border-bottom: none; }
+.incident h3 { margin: 0 0 4px; font-size: 16px; }
+.incident h3 a { color: inherit; text-decoration: none; }
+.incident h3 a:hover { text-decoration: underline; }
+.incident .impact { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+.incident .impact[data-impact="none"] { color: var(--operational); }
+.incident .impact[data-impact="minor"] { color: var(--degraded); }
+.incident .impact[data-impact="major"] { color: var(--partial); }
+.incident .impact[data-impact="critical"] { color: var(--major); }
+.incident .impact[data-impact="maintenance"] { color: var(--maintenance); }
+
+.update { padding: 12px 0; border-top: 1px solid var(--border); }
+.update:first-of-type { border-top: none; }
+.update .head { font-size: 13px; font-weight: 600; }
+.update .time { color: var(--text-muted); font-size: 12px; font-weight: 400; margin-left: 8px; }
+.update p { margin: 6px 0; }
+.update code { background: var(--bg-subtle); padding: 1px 4px; border-radius: 3px; font-size: 0.9em; }
+
+.muted { color: var(--text-muted); }
+.small { font-size: 13px; }
+.stack { display: grid; gap: 12px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+input, select, textarea, button {
+  font: inherit;
+  color: inherit;
+}
+input[type="text"], input[type="email"], input[type="password"], input[type="url"], input[type="datetime-local"], select, textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+}
+textarea { min-height: 96px; resize: vertical; }
+
+button, .button {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: none;
+}
+button.secondary, .button.secondary { background: var(--bg); color: var(--text); border-color: var(--border); }
+button.danger { background: var(--major); }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+code.token { display: block; word-break: break-all; background: var(--bg-subtle); padding: 10px; border-radius: 6px; font-size: 13px; }
+
+.notice { padding: 12px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-subtle); font-size: 14px; }
+.notice.error { border-color: var(--major); color: var(--major); }
+.notice.success { border-color: var(--operational); color: var(--operational); }
+
+footer.site { color: var(--text-muted); font-size: 13px; text-align: center; padding-top: 24px; }

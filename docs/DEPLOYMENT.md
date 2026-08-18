@@ -1,0 +1,167 @@
+# Deployment
+
+Two supported shapes: a container (anywhere that runs one) and Vercel. They
+differ in exactly one thing — what drives the notification queue — and both use
+the same HTTP endpoint for it, so there is one code path to reason about.
+
+## Prerequisites
+
+- PostgreSQL 14 or newer.
+- A `SECRET_KEY`: `openssl rand -base64 32`. Every other key is derived from it.
+- A `JOB_TOKEN`: `openssl rand -base64 32`. Without it, notification delivery
+  never runs (the endpoint returns 404 rather than being open).
+- Your public origin as `APP_URL`, exactly as users reach it. It is used for
+  links, cookie flags and the same-origin check, so a wrong value breaks sign-in
+  in ways that look mysterious.
+
+## Docker Compose
+
+```bash
+cp .env.example .env
+$EDITOR .env          # SECRET_KEY, JOB_TOKEN, POSTGRES_PASSWORD, ADMIN_EMAIL
+docker compose up --build web db scheduler
+```
+
+Four services:
+
+- **db** — Postgres, never published outside the compose network.
+- **web** — the application. Read-only root filesystem, all capabilities
+  dropped, `no-new-privileges`, unprivileged user, health-checked.
+- **scheduler** — a loop that POSTs to `/api/v1/jobs/dispatch` every 30 seconds.
+- **mcp** — the MCP server, bound to loopback. Needs `STATUSPAGE_API_KEY`, so
+  bring it up after you have issued a key.
+
+The entrypoint applies migrations before the web process starts. Migrations take
+a Postgres advisory lock, so several replicas starting at once is safe: one
+applies, the others wait and find nothing to do. Set `RUN_MIGRATIONS=off` when a
+separate job owns schema changes.
+
+On an empty database with `ADMIN_EMAIL` set, one owner account is created. Leave
+`ADMIN_PASSWORD` blank and a random password is generated and printed once in
+the container log — capture it before it scrolls away. There is no fixed default
+password, ever.
+
+## Any other container platform
+
+The image is a standard Next.js standalone build listening on `$PORT`
+(default 3000).
+
+```bash
+docker build -t statuspage:latest .
+docker run --rm -p 3000:3000 \
+  -e DATABASE_URL=postgres://… \
+  -e APP_URL=https://status.example.com \
+  -e SECRET_KEY=… -e JOB_TOKEN=… \
+  -e TRUSTED_PROXY_HOPS=1 \
+  statuspage:latest
+```
+
+Set `TRUSTED_PROXY_HOPS` to the number of proxies actually in front of the
+container. Getting this wrong is the most common way to break rate limiting:
+too low and every client looks like your load balancer; too high and a client
+can forge its own address through `X-Forwarded-For` and walk past every per-IP
+limit. If nothing fronts the container, use `0`.
+
+Point a scheduler at `POST /api/v1/jobs/dispatch` with header
+`X-Job-Token: $JOB_TOKEN` every 30–60 seconds. Kubernetes CronJob, systemd
+timer, Cloud Scheduler — anything that can make an authenticated HTTP request.
+
+Health check: `GET /api/health`, which returns 200 or 503 and nothing else
+useful to a stranger.
+
+## Vercel
+
+1. Import the repository. `vercel.json` sets the build command, output directory
+   and cron entry.
+2. Set the environment variables from `.env.example`. Use a pooled connection
+   string (Neon, Supabase pooler, PgBouncer) — serverless functions open
+   connections per instance and will exhaust a direct-connection limit.
+3. Set `DATABASE_SSL=require`, or `no-verify` if your provider still ships a
+   self-signed certificate.
+4. Set `CRON_SECRET` to the same value as `JOB_TOKEN`. Vercel Cron sends it as
+   `Authorization: Bearer …`, which is what `GET /api/v1/jobs/cron` checks.
+5. Run migrations once against the production database:
+   `DATABASE_URL=… npm run migrate`.
+
+Two Vercel-specific notes:
+
+- **Cron granularity.** Hobby projects get daily cron only; notification
+  delivery will be batched to once a day, which is useless for an incident feed.
+  Use a Pro plan, or drive `/api/v1/jobs/dispatch` from an external scheduler.
+- **`RATE_LIMIT_BACKEND` must stay `database`.** The in-process limiter is
+  per-instance, and Vercel runs many isolated instances, so a memory limiter
+  silently multiplies every limit by the instance count.
+
+## Behind a reverse proxy
+
+Terminate TLS at the proxy and forward to the container. The application sets
+HSTS itself in production; do not also set it at the proxy with a shorter
+max-age, or the shorter one wins on some paths.
+
+```nginx
+location / {
+    proxy_pass http://statuspage:3000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+With this one hop, set `TRUSTED_PROXY_HOPS=1`.
+
+If you want the admin console reachable only from your network, set
+`ADMIN_IP_ALLOWLIST` to a comma-separated list of CIDRs. It gates `/admin` and
+every write endpoint, and fails closed when the client address cannot be
+determined — which means it also requires `TRUSTED_PROXY_HOPS` to be right.
+
+## Email
+
+The default provider is `console`: messages are written to the process log
+instead of being sent. That is deliberate, so a fresh deployment cannot email
+real people while someone is still testing. It also means subscriber addresses
+appear in your logs — switch away from it before you have real subscribers.
+
+For real delivery, set `EMAIL_PROVIDER=http` with `EMAIL_API_URL` and
+`EMAIL_API_KEY` pointing at any provider with a Resend-shaped JSON API
+(`{from, to, subject, text}`).
+
+## Backups and recovery
+
+Everything lives in Postgres. Back it up as you back up any other database.
+
+`SECRET_KEY` is not in the database and is not recoverable from it. Store it
+wherever you store your other secrets. If you lose it, sessions, API keys,
+unsubscribe links and encrypted webhook secrets all become unusable — the data
+survives, the credentials do not.
+
+Rotating `SECRET_KEY` has the same effect, which is exactly what you want after
+a suspected compromise: change it, and every issued credential dies at once.
+
+## Upgrading
+
+```bash
+git pull
+docker compose build
+docker compose up -d
+```
+
+Migrations run automatically on start, forward-only. There are no
+down-migrations: rolling a schema backwards in production is a restore, not a
+script. Take a backup before upgrading across a release that adds a migration.
+
+## Operational checklist
+
+- [ ] `SECRET_KEY` set, stored in a secret manager, not in the image
+- [ ] `APP_URL` matches the public origin exactly, including scheme
+- [ ] `TRUSTED_PROXY_HOPS` matches the real topology
+- [ ] `RATE_LIMIT_BACKEND=database` if more than one instance runs
+- [ ] `JOB_TOKEN` set and a scheduler actually calling the endpoint
+- [ ] Owner password rotated away from the generated one
+- [ ] API keys have expiries and the narrowest scopes that work
+- [ ] `EMAIL_PROVIDER` switched off `console` before real subscribers exist
+- [ ] Database backups running and restore tested
+- [ ] `GET /api/health` monitored from outside the deployment
+
+That last one deserves its own sentence: monitor the status page from somewhere
+that is not the infrastructure the status page describes. A status page that
+goes down with the platform it reports on has failed at its only job.
