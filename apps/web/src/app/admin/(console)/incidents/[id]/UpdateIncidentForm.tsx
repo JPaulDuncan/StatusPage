@@ -52,7 +52,7 @@ export function UpdateIncidentForm({
   return (
     <form onSubmit={onSubmit} className="stack">
       <div className="row">
-        <div style={{ flex: 1 }}>
+        <div className="grow">
           <label htmlFor="status">Status</label>
           <select id="status" value={status} onChange={(e) => setStatus(e.target.value)}>
             {statuses.map((s) => (
@@ -63,7 +63,7 @@ export function UpdateIncidentForm({
           </select>
         </div>
         {kind === 'incident' ? (
-          <div style={{ flex: 1 }}>
+          <div className="grow">
             <label htmlFor="impact">Impact</label>
             <select id="impact" value={impact} onChange={(e) => setImpact(e.target.value)}>
               {IMPACTS.map((i) => (

@@ -57,9 +57,14 @@ recording the incident's name and how many updates were destroyed. Component
 status changes append to an event stream that the uptime graph is derived from,
 so silently flipping a component green leaves a trace in the 90-day bars.
 
-*Residual risk:* an `owner` can delete both the incident and, with database
-access, the audit rows. Audit integrity against a full compromise requires
-shipping the log off-box; that is not built.
+Audit rows are append-only at the database level and chained with an HMAC keyed
+outside the database, so modification, mid-chain deletion and tail truncation
+are all detectable -- and the verification result is shown on the audit page
+rather than hidden behind a command.
+
+*Residual risk:* an `owner` can still delete the incident itself. Detection is
+not prevention: a superuser holding `SECRET_KEY` can rebuild the chain. Shipping
+the log off-box remains the stronger control and is not built.
 
 ### Stealing an operator session
 
@@ -74,9 +79,10 @@ codebase, incident bodies render through a Markdown subset that cannot express
 HTML, link schemes are allowlisted after control-character stripping, and the
 CSP is nonce-based with no `unsafe-inline` for scripts.
 
-*Residual risk:* `style-src` still allows `unsafe-inline` because Next.js
-injects inline style attributes. CSS injection permits some data exfiltration
-via crafted selectors given an injection point elsewhere.
+*Residual risk:* none specific to styling any more -- `unsafe-inline` is gone
+from `style-src` as well as `script-src`, verified in a browser. What remains is
+the general one: a CSP is a second line, and the first is that no code path
+produces HTML from user input.
 
 ### Guessing an operator password
 
@@ -89,9 +95,17 @@ attacker can trigger at will is a denial of service against the operator who
 needs to post an update during an outage. The real defence is the rate limit
 plus the KDF cost.
 
-*Residual risk:* no MFA. A credible password against a known operator address is
-a working login. For anything customer-facing, put an SSO proxy in front of
-`/admin` — the session layer is designed to sit behind one.
+A password alone is no longer sufficient once TOTP is enrolled, and
+`REQUIRE_MFA=true` makes enrolment mandatory. Between the two factors there is
+no session at all, so there is no half-authenticated credential to steal, and
+the accepted time step is recorded so a code cannot be replayed inside the
+ninety seconds it would otherwise stay valid.
+
+*Residual risk:* an operator who has not enrolled is still password-only unless
+`REQUIRE_MFA` is on. A real-time phishing proxy can still relay a code within
+its step — inherent to TOTP, and the answer is WebAuthn, which is not built.
+For anything customer-facing, put an SSO proxy in front of `/admin`; the session
+layer is designed to sit behind one.
 
 ### Using the status page to attack someone else
 
@@ -109,9 +123,13 @@ ranges — because a hostname the attacker controls can simply resolve to
 and redirects are refused so a validated public endpoint cannot bounce us
 inward. Responses are read to a bounded size and discarded.
 
-*Residual risk:* DNS rebinding between the check and the connection. The
-connection is not pinned to the validated address, so a fast-flipping record has
-a small window. Closing it needs a custom agent with a `lookup` hook.
+The connection is made to the address the guard validated rather than to the
+hostname, so no second lookup happens between check and connect and there is no
+rebinding window. TLS is still verified against the registered hostname via SNI
+and an explicit identity check.
+
+*Residual risk:* only the first resolved address is tried, so an endpoint whose
+first A record is down fails rather than falling back to the second.
 
 ### Enumerating subscribers
 
@@ -188,10 +206,10 @@ change that. Nothing here defends against a compromised Next.js release.
 
 | Risk | Severity | Mitigation if it matters to you |
 | --- | --- | --- |
-| No MFA on operator accounts | High | SSO proxy in front of `/admin` |
-| `unsafe-inline` in `style-src` | Low | Wait for nonced style support in Next.js |
-| DNS rebinding in the SSRF window | Low | Custom fetch agent pinning the resolved address |
-| Audit log deletable by a full compromise | Medium | Ship audit rows to external storage |
+| Real-time phishing relay of a TOTP code | Medium | WebAuthn, or an SSO proxy that does it |
+| Operators who have not enrolled a second factor | Medium | Set `REQUIRE_MFA=true` |
+| Audit chain forgeable by a superuser holding `SECRET_KEY` | Medium | Ship audit rows to external storage |
 | Prompt injection in a read-write MCP deployment | Medium | Keep the MCP server read-only |
-| Fixed-window rate limit burst | Low | Swap to a sliding window or token bucket |
-| No password reset flow | Medium | Build one, or manage accounts out of band |
+| No password reset flow | Medium | Another owner resets, or manage accounts out of band |
+| Compromised Redis lying to the limiter | Low | Private network, password, `rediss://` |
+| Sliding-window rounding at a boundary | Low | Exact sliding log, at a timestamp per request |

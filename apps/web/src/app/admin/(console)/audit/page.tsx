@@ -1,4 +1,5 @@
 import { query } from '@/db/client';
+import { verifyAuditChain } from '@/lib/audit';
 import { formatDate } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
@@ -19,9 +20,18 @@ export default async function AuditPage() {
        FROM audit_log ORDER BY created_at DESC LIMIT 200`,
   );
 
+  const integrity = await verifyAuditChain();
+
   return (
     <section className="card">
-      <header>Audit log (most recent 200)</header>
+      <header>
+        <span>Audit log (most recent 200)</span>
+        <span className={`small ${integrity.ok ? 'muted' : 'outcome-denied'}`}>
+          {integrity.ok
+            ? `chain verified across ${integrity.checked} entries`
+            : `chain broken at ${integrity.brokenAt}: ${integrity.reason}`}
+        </span>
+      </header>
       <table>
         <thead>
           <tr>
@@ -44,9 +54,7 @@ export default async function AuditPage() {
                 <code>{row.action}</code>
               </td>
               <td className="small muted">{row.target_id ?? ''}</td>
-              <td className="small" style={{ color: row.outcome === 'success' ? 'inherit' : 'var(--major)' }}>
-                {row.outcome}
-              </td>
+              <td className={`small ${row.outcome === 'success' ? '' : 'outcome-denied'}`}>{row.outcome}</td>
             </tr>
           ))}
         </tbody>

@@ -64,6 +64,17 @@ export async function issueApiKey(input: {
   return { id, token, prefix };
 }
 
+/**
+ * The public half of a token, if it is even shaped like one.
+ *
+ * Exposed so the request guard can rate-limit failed presentations per key
+ * rather than per client: an attacker grinding one key's secret from a botnet
+ * would otherwise get a fresh budget from every address.
+ */
+export function tokenPrefix(token: string): string | null {
+  return TOKEN_RE.exec(token.trim())?.[1] ?? null;
+}
+
 export interface VerifiedKey {
   id: string;
   name: string;

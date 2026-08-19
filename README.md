@@ -33,9 +33,9 @@ handles a human operator. That is the central design decision of this project;
 90-day uptime bars, active incidents with their full update timeline, scheduled
 maintenance, paginated incident history, and email/webhook subscriptions.
 
-**Admin console** — sign in, flip component status, open and update incidents,
-schedule maintenance, manage subscribers, issue scoped API keys, read the audit
-log.
+**Admin console** — sign in (with TOTP two-factor, optionally mandatory), flip
+component status, open and update incidents, schedule maintenance, manage
+subscribers, issue scoped API keys, read the tamper-evident audit log.
 
 **REST API** — `/api/v1`, documented in [docs/API.md](docs/API.md). Public reads
 need no credential; writes need an API key with the right scope.
@@ -67,6 +67,7 @@ as `STATUSPAGE_API_KEY`, and `docker compose up mcp`.
 ```bash
 npm install
 createdb statuspage    # or: docker run -p 5432:5432 -e POSTGRES_PASSWORD=... postgres:16
+# Redis is optional locally; the limiter defaults to the database backend.
 cp .env.example apps/web/.env.local     # set DATABASE_URL
 npm run migrate
 npm run seed           # owner account + four starter components

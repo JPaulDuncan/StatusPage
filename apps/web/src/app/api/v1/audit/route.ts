@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { query } from '@/db/client';
 import { guard } from '@/lib/http/guard';
 import { handler, json, parseQuery } from '@/lib/http/respond';
+import { verifyAuditChain } from '@/lib/audit';
 import { paginationSchema } from '@/lib/validation';
 
 export const dynamic = 'force-dynamic';
@@ -44,7 +45,14 @@ export const GET = handler(async (request) => {
     [...params, q.per_page, (q.page - 1) * q.per_page],
   );
 
+  // Reported alongside the entries so a reader can see at a glance whether the
+  // log they are looking at is intact, rather than having to know to ask.
+  const integrity = await verifyAuditChain();
+
   return json({
+    integrity: integrity.ok
+      ? { verified: true, entries_checked: integrity.checked }
+      : { verified: false, entries_checked: integrity.checked, broken_at: integrity.brokenAt, reason: integrity.reason },
     entries: rows.map((r) => ({
       id: r.id,
       actor: { type: r.actor_type, label: r.actor_label },

@@ -52,7 +52,7 @@ export function ComponentStatusControls({ components }: { components: Row[] }) {
           {components.map((component) => (
             <tr key={component.id}>
               <td>{component.name}</td>
-              <td style={{ width: 220 }}>
+              <td className="control-cell">
                 <select
                   aria-label={`Status for ${component.name}`}
                   value={component.status}

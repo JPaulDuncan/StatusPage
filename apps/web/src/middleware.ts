@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { contentSecurityPolicy, generateNonce, NONCE_HEADER, securityHeaders } from '@/lib/security/headers';
+import { contentSecurityPolicy, generateNonce, NONCE_HEADER, PATH_HEADER, securityHeaders } from '@/lib/security/headers';
 
 /**
  * Runs before every matched request.
@@ -20,6 +20,10 @@ export function middleware(request: NextRequest): NextResponse {
   // to stamp on the inline scripts it injects; setting it only on the response
   // leaves those scripts unnonced and the page blank under a strict CSP.
   requestHeaders.set('Content-Security-Policy', contentSecurityPolicy(nonce));
+  // Server components cannot see the request path otherwise, and the admin gate
+  // needs it to let an operator reach the enrolment screen while blocking the
+  // rest of the console.
+  requestHeaders.set(PATH_HEADER, request.nextUrl.pathname);
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
 

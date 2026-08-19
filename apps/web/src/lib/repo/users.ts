@@ -22,6 +22,14 @@ export async function findUserByEmail(email: string): Promise<UserRecord | null>
   );
 }
 
+export async function findUserById(id: string): Promise<UserRecord | null> {
+  return queryOne<UserRecord>(
+    `SELECT id, email, name, password_hash, role, disabled, failed_logins, locked_until
+       FROM users WHERE id = $1`,
+    [id],
+  );
+}
+
 export async function createUser(input: { email: string; name: string; password: string; role: Role }): Promise<string> {
   const id = newId('usr');
   await query(`INSERT INTO users (id, email, name, password_hash, role) VALUES ($1, $2, $3, $4, $5)`, [

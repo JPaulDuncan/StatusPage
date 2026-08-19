@@ -1,18 +1,25 @@
-import { query, queryOne } from '@/db/client';
+import type { Redis } from 'ioredis';
+import { query, transaction } from '@/db/client';
 import { env } from '@/lib/env';
+import { redisConfigured, redisReadyOrThrow } from '@/lib/redis';
+import { evaluate, type WindowState } from './sliding-window';
 
 /**
- * Fixed-window rate limiting.
+ * Rate limiting.
  *
- * Two backends. `memory` is a Map in the process -- exact, free, and correct
- * only while there is one process. `database` is a single upsert against
- * `rate_limit_counters` and is the default, because the target deployments
- * (Vercel, a replicated container) run many processes and a per-process limiter
- * there multiplies the real limit by the replica count without telling anyone.
+ * Three interchangeable backends running the *same* sliding-window algorithm
+ * (see sliding-window.ts), so the choice is about where counters live rather
+ * than about how strict the limit is:
  *
- * Fixed windows admit a burst of up to 2x the limit across a window boundary.
- * That is an accepted tradeoff: these limits exist to blunt credential stuffing
- * and scraping, not to meter billing.
+ *   redis     Atomic, shared across replicas, and the cheapest per check.
+ *             The whole decision runs inside one Lua script, so two instances
+ *             cannot interleave a read-modify-write and both let a request
+ *             through.
+ *   database  Shared across replicas with no extra infrastructure. One upsert
+ *             per check, serialised by the row lock.
+ *   memory    A Map in the process. Exact, free, and correct only while there
+ *             is exactly one process -- on Vercel or a replicated container it
+ *             silently multiplies every limit by the instance count.
  */
 
 export interface RateLimitResult {
@@ -48,6 +55,11 @@ export interface RateLimitRule {
 export const RATE_LIMITS = {
   /** Password authentication: the tightest budget in the app. */
   login: { bucket: 'login', limit: 10, windowSeconds: 900, unattributedLimit: 300 },
+  /** Second-factor verification, kept tighter than the password step: a
+   *  six-digit code is a far smaller search space than a passphrase. */
+  mfa: { bucket: 'mfa', limit: 5, windowSeconds: 300, unattributedLimit: 100 },
+  /** Failed API-key presentations, keyed by the token's public prefix. */
+  apiKeyFailure: { bucket: 'api-key-failure', limit: 20, windowSeconds: 300, unattributedLimit: 500 },
   /** Per-credential API budget. */
   apiRead: { bucket: 'api-read', limit: 600, windowSeconds: 60 },
   apiWrite: { bucket: 'api-write', limit: 60, windowSeconds: 60 },
@@ -69,23 +81,211 @@ export const RATE_LIMITS = {
   subscriptionManage: { bucket: 'subscription-manage', limit: 60, windowSeconds: 3600, unattributedLimit: 2000 },
 } as const satisfies Record<string, RateLimitRule>;
 
-const memory = new Map<string, { count: number; resetAt: number }>();
-
 export async function rateLimit(rule: RateLimitRule, identity: string | null): Promise<RateLimitResult> {
   if (identity === null) {
     warnUnattributedOnce();
     if (rule.unattributedLimit === undefined) return unlimited(rule);
     // Everything unattributable shares one loose bucket. See the field comment
     // on `unattributedLimit` for why it is loose rather than tight.
-    const shared: RateLimitRule = { ...rule, limit: rule.unattributedLimit };
-    return apply(`${rule.bucket}:unattributed`, shared);
+    return consume(`${rule.bucket}:unattributed`, { ...rule, limit: rule.unattributedLimit });
   }
-  return apply(`${rule.bucket}:${identity}`, rule);
+  return consume(`${rule.bucket}:${identity}`, rule);
 }
 
-function apply(key: string, rule: RateLimitRule): Promise<RateLimitResult> | RateLimitResult {
-  return env().RATE_LIMIT_BACKEND === 'memory' ? memoryLimit(key, rule) : databaseLimit(key, rule);
+async function consume(key: string, rule: RateLimitRule): Promise<RateLimitResult> {
+  const backend = env().RATE_LIMIT_BACKEND;
+
+  if (backend === 'redis' && redisConfigured()) {
+    try {
+      return await redisLimit(key, rule);
+    } catch (err) {
+      // Degrade rather than fail open completely. The database limiter is
+      // shared across replicas too, so this is a slowdown, not a hole -- but it
+      // is still an incident, so say so.
+      logBackendFailure('redis', err);
+    }
+  }
+
+  if (backend !== 'memory') {
+    try {
+      return await databaseLimit(key, rule);
+    } catch (err) {
+      logBackendFailure('database', err);
+    }
+  }
+
+  return memoryLimit(key, rule);
 }
+
+// ------------------------------------------------------------------- redis
+
+/**
+ * The whole decision in one script, so the read-modify-write is atomic and the
+ * clock is Redis's rather than each instance's -- eight app servers with eight
+ * slightly different ideas of "now" would each roll the window at a different
+ * moment.
+ */
+const SLIDING_WINDOW_LUA = `
+local key = KEYS[1]
+local windowMs = tonumber(ARGV[1])
+local limit = tonumber(ARGV[2])
+
+local t = redis.call('TIME')
+local now = tonumber(t[1]) * 1000 + math.floor(tonumber(t[2]) / 1000)
+
+local data = redis.call('HMGET', key, 's', 'c', 'p')
+local startedAt = tonumber(data[1])
+local count = tonumber(data[2]) or 0
+local previous = tonumber(data[3]) or 0
+
+if not startedAt then
+  startedAt = now
+  count = 0
+  previous = 0
+else
+  local age = now - startedAt
+  if age >= windowMs * 2 or age < 0 then
+    startedAt = now
+    count = 0
+    previous = 0
+  elseif age >= windowMs then
+    startedAt = startedAt + math.floor(age / windowMs) * windowMs
+    previous = count
+    count = 0
+  end
+end
+
+local elapsed = now - startedAt
+local weight = (windowMs - elapsed) / windowMs
+if weight < 0 then weight = 0 end
+local resetAt = startedAt + windowMs
+
+local allowed = 0
+local remaining = 0
+local retry = 0
+
+if (previous * weight + count) + 1 > limit then
+  retry = math.ceil((resetAt - now) / 1000)
+  if retry < 1 then retry = 1 end
+else
+  allowed = 1
+  count = count + 1
+  remaining = math.floor(limit - (previous * weight + count))
+  if remaining < 0 then remaining = 0 end
+end
+
+redis.call('HSET', key, 's', startedAt, 'c', count, 'p', previous)
+redis.call('PEXPIRE', key, windowMs * 2)
+return { allowed, remaining, retry, resetAt }
+`;
+
+interface ScriptedRedis extends Redis {
+  statuspageSlidingWindow(key: string, windowMs: string, limit: string): Promise<[number, number, number, number]>;
+}
+
+function scripted(client: Redis): ScriptedRedis {
+  const withCommand = client as ScriptedRedis;
+  if (!withCommand.statuspageSlidingWindow) {
+    // defineCommand uses EVALSHA and falls back to EVAL on a cache miss, so a
+    // restarted Redis does not start failing every check.
+    client.defineCommand('statuspageSlidingWindow', { numberOfKeys: 1, lua: SLIDING_WINDOW_LUA });
+  }
+  return withCommand;
+}
+
+async function redisLimit(key: string, rule: RateLimitRule): Promise<RateLimitResult> {
+  const client = await redisReadyOrThrow();
+
+  const windowMs = rule.windowSeconds * 1000;
+  const [allowed, remaining, retry, resetAt] = await scripted(client).statuspageSlidingWindow(
+    `rl:${key}`,
+    String(windowMs),
+    String(rule.limit),
+  );
+
+  return {
+    allowed: allowed === 1,
+    remaining,
+    limit: rule.limit,
+    retryAfterSeconds: Math.max(1, retry),
+    resetAt: new Date(resetAt),
+  };
+}
+
+// ---------------------------------------------------------------- database
+
+async function databaseLimit(key: string, rule: RateLimitRule): Promise<RateLimitResult> {
+  const windowMs = rule.windowSeconds * 1000;
+
+  // The read and the write have to be one atomic step, or two replicas can both
+  // observe the same count and both decide there is room. `FOR UPDATE` inside a
+  // transaction serialises them on the row; an upsert followed by a separate
+  // UPDATE would not, because the statement-level lock is released in between.
+  const decision = await transaction(async (tx) => {
+    await tx.query(
+      `INSERT INTO rate_limit_counters (key, count, prev_count, window_started_at, expires_at)
+            VALUES ($1, 0, 0, now(), now() + ($2 || ' milliseconds')::interval * 2)
+       ON CONFLICT (key) DO NOTHING`,
+      [key, String(windowMs)],
+    );
+
+    const { rows } = await tx.query<{ window_started_at: Date; count: number; prev_count: number }>(
+      `SELECT window_started_at, count, prev_count FROM rate_limit_counters WHERE key = $1 FOR UPDATE`,
+      [key],
+    );
+    const row = rows[0];
+    const state: WindowState | null = row
+      ? { startedAt: row.window_started_at.getTime(), count: row.count, previous: row.prev_count }
+      : null;
+
+    const result = evaluate(state, Date.now(), windowMs, rule.limit);
+
+    await tx.query(
+      `UPDATE rate_limit_counters
+          SET window_started_at = to_timestamp($2::bigint / 1000.0),
+              count = $3,
+              prev_count = $4,
+              expires_at = now() + ($5 || ' milliseconds')::interval * 2
+        WHERE key = $1`,
+      [key, String(result.state.startedAt), result.state.count, result.state.previous, String(windowMs)],
+    );
+
+    return result;
+  });
+
+  return {
+    allowed: decision.allowed,
+    remaining: decision.remaining,
+    limit: rule.limit,
+    retryAfterSeconds: Math.max(1, decision.retryAfterSeconds),
+    resetAt: new Date(decision.resetAt),
+  };
+}
+
+// ------------------------------------------------------------------ memory
+
+const memory = new Map<string, WindowState>();
+
+function memoryLimit(key: string, rule: RateLimitRule): RateLimitResult {
+  const windowMs = rule.windowSeconds * 1000;
+  const now = Date.now();
+  const decision = evaluate(memory.get(key) ?? null, now, windowMs, rule.limit);
+  memory.set(key, decision.state);
+
+  if (memory.size > 10_000) {
+    for (const [k, v] of memory) if (now - v.startedAt > windowMs * 2) memory.delete(k);
+  }
+
+  return {
+    allowed: decision.allowed,
+    remaining: decision.remaining,
+    limit: rule.limit,
+    retryAfterSeconds: Math.max(1, decision.retryAfterSeconds),
+    resetAt: new Date(decision.resetAt),
+  };
+}
+
+// ------------------------------------------------------------------ shared
 
 function unlimited(rule: RateLimitRule): RateLimitResult {
   const resetAt = new Date(Date.now() + rule.windowSeconds * 1000);
@@ -109,56 +309,15 @@ function warnUnattributedOnce(): void {
   );
 }
 
-function memoryLimit(key: string, rule: RateLimitRule): RateLimitResult {
-  const now = Date.now();
-  const windowMs = rule.windowSeconds * 1000;
-  const entry = memory.get(key);
-  if (!entry || entry.resetAt <= now) {
-    const resetAt = now + windowMs;
-    memory.set(key, { count: 1, resetAt });
-    if (memory.size > 10_000) evictExpired(now);
-    return ok(rule, 1, new Date(resetAt));
-  }
-  entry.count += 1;
-  return ok(rule, entry.count, new Date(entry.resetAt));
-}
+const backendFailureLoggedAt = new Map<string, number>();
 
-function evictExpired(now: number): void {
-  for (const [k, v] of memory) if (v.resetAt <= now) memory.delete(k);
-}
-
-async function databaseLimit(key: string, rule: RateLimitRule): Promise<RateLimitResult> {
-  try {
-    const row = await queryOne<{ count: number; expires_at: Date }>(
-      `INSERT INTO rate_limit_counters (key, count, window_started_at, expires_at)
-            VALUES ($1, 1, now(), now() + ($2 || ' seconds')::interval)
-       ON CONFLICT (key) DO UPDATE
-             SET count = CASE WHEN rate_limit_counters.expires_at <= now() THEN 1
-                              ELSE rate_limit_counters.count + 1 END,
-                 window_started_at = CASE WHEN rate_limit_counters.expires_at <= now() THEN now()
-                                          ELSE rate_limit_counters.window_started_at END,
-                 expires_at = CASE WHEN rate_limit_counters.expires_at <= now()
-                                   THEN now() + ($2 || ' seconds')::interval
-                                   ELSE rate_limit_counters.expires_at END
-         RETURNING count, expires_at`,
-      [key, String(rule.windowSeconds)],
-    );
-    if (!row) return ok(rule, 1, new Date(Date.now() + rule.windowSeconds * 1000));
-    return ok(rule, row.count, row.expires_at);
-  } catch (err) {
-    // The database is the limiter's dependency, not the request's. Degrade to
-    // the in-process limiter rather than failing open completely.
-    console.error('[ratelimit] database backend unavailable, falling back to memory', {
-      message: err instanceof Error ? err.message : 'unknown',
-    });
-    return memoryLimit(key, rule);
-  }
-}
-
-function ok(rule: RateLimitRule, count: number, resetAt: Date): RateLimitResult {
-  const remaining = Math.max(0, rule.limit - count);
-  const retryAfterSeconds = Math.max(1, Math.ceil((resetAt.getTime() - Date.now()) / 1000));
-  return { allowed: count <= rule.limit, remaining, limit: rule.limit, retryAfterSeconds, resetAt };
+function logBackendFailure(backend: string, err: unknown): void {
+  const last = backendFailureLoggedAt.get(backend) ?? 0;
+  if (Date.now() - last < 60_000) return;
+  backendFailureLoggedAt.set(backend, Date.now());
+  console.error(`[ratelimit] ${backend} backend unavailable, degrading to the next one`, {
+    message: err instanceof Error ? err.message : 'unknown',
+  });
 }
 
 /** Called from the maintenance job; keeps the counter table from growing without bound. */

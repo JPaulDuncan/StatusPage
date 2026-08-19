@@ -31,6 +31,32 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # No persistence: these are rate-limit counters, and losing them on restart
+    # costs one window of leniency rather than any data worth keeping.
+    command: >
+      redis-server
+      --save ""
+      --appendonly no
+      --maxmemory 128mb
+      --maxmemory-policy allkeys-lru
+      --requirepass ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+    expose:
+      - '6379'
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli -a "$$REDIS_PASSWORD" ping | grep -q PONG']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
   web:
     build:
       context: .
@@ -38,6 +64,8 @@ services:
     restart: unless-stopped
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     environment:
       NODE_ENV: production
@@ -49,6 +77,10 @@ services:
       # container: trusting a hop that does not exist lets a client spoof its
       # own IP through X-Forwarded-For and walk past the rate limiter.
       TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+      RATE_LIMIT_BACKEND: ${RATE_LIMIT_BACKEND:-redis}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      REQUIRE_MFA: ${REQUIRE_MFA:-false}
+      MFA_ISSUER: ${MFA_ISSUER:-StatusPage}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       EMAIL_PROVIDER: ${EMAIL_PROVIDER:-console}

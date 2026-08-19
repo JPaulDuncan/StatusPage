@@ -31,6 +31,8 @@ export interface SessionUser {
   scopes: Set<Scope>;
   sessionId: string;
   csrfSecret: string;
+  /** Whether the account has an active second factor. */
+  mfaEnrolled: boolean;
 }
 
 export async function createSession(input: {
@@ -87,8 +89,10 @@ export async function resolveSessionToken(token: string): Promise<SessionUser | 
     name: string;
     role: Role;
     disabled: boolean;
+    mfa_enrolled: boolean;
   }>(
-    `SELECT s.id AS session_id, s.csrf_secret, u.id AS user_id, u.email, u.name, u.role, u.disabled
+    `SELECT s.id AS session_id, s.csrf_secret, u.id AS user_id, u.email, u.name, u.role, u.disabled,
+            (u.totp_enrolled_at IS NOT NULL) AS mfa_enrolled
        FROM sessions s
        JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = $1
@@ -115,6 +119,7 @@ export async function resolveSessionToken(token: string): Promise<SessionUser | 
     scopes: new Set(ROLE_SCOPES[row.role]),
     sessionId: row.session_id,
     csrfSecret: row.csrf_secret,
+    mfaEnrolled: row.mfa_enrolled,
   };
 }
 

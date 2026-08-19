@@ -183,7 +183,10 @@ Those stay in the human console.
   server through DNS rebinding and drive it with the user's own credentials.
   No `Access-Control-Allow-Origin` is ever sent, so a browser could not read a
   response even if it got one.
-- Per-token rate limiting, keyed by the token rather than by IP.
+- Per-token rate limiting, keyed by the token rather than by IP. This limiter is
+  in-process: the MCP server is designed to run as one instance, and replicating
+  it multiplies the limit. Its upstream calls are still limited by the status
+  page itself, which is the limit that actually protects anything.
 - 512 KiB body cap, enforced while reading rather than after.
 - One `McpServer` instance per session, with idle sessions reaped after 30
   minutes.

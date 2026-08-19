@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock 17 - Public: Sign in - second factor</title>
+<!-- The application's real stylesheet. These mocks deliberately do not carry a
+     copy of it: a design change should show up here, not silently diverge. -->
+<link rel="stylesheet" href="../apps/web/src/app/globals.css">
+
+<style>
+  /* Not part of the product. A review strip so the mocks can be walked in order. */
+  .mock-bar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 8px 16px; font-size: 12px;
+    background: #172b4d; color: #cfd8e6;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .mock-bar a { color: #9dc0ff; text-decoration: none; }
+  .mock-bar a:hover { text-decoration: underline; }
+  .mock-bar .off { opacity: 0.35; }
+  .mock-bar .tag {
+    background: rgba(255,255,255,0.12); border-radius: 3px;
+    padding: 2px 7px; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .mock-bar .spacer { flex: 1; }
+</style>
+</head>
+<body>
+<nav class="mock-bar">
+  <span class="tag">Public</span>
+  <strong>Sign in - second factor</strong>
+  <span class="spacer"></span>
+  <span>Mock 17 of 17</span>
+  <a href="mock-16.html">&larr; prev</a>
+  <a href="index.html">index</a>
+  <span class="off">next &rarr;</span>
+</nav>
+<main class="shell narrow">
+<section class="card">
+  <header>Sign in</header>
+  <div class="body">
+    <form class="stack" onsubmit="return false">
+      <p class="small muted">Enter the six-digit code from your authenticator, or one of your recovery codes.</p>
+      <div>
+        <label for="code">Verification code</label>
+        <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" value="379750">
+      </div>
+      <div class="row">
+        <button type="submit">Verify</button>
+        <button type="button" class="secondary">Start again</button>
+      </div>
+      <div class="notice error">That code is not valid.</div>
+    </form>
+  </div>
+</section>
+<p class="small muted">The password step returned a challenge and no session cookie. Until this code is accepted
+there is no session at all -- there is no partially-authenticated state to steal.</p>
+</main>
+</body>
+</html>

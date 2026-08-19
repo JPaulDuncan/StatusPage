@@ -27,6 +27,8 @@ PAGES = [
     ("mock-13.html", "Admin",    "API keys"),
     ("mock-14.html", "Admin",    "Subscribers"),
     ("mock-15.html", "Admin",    "Audit log"),
+    ("mock-16.html", "Admin",    "Security - two-factor and password"),
+    ("mock-17.html", "Public",   "Sign in - second factor"),
 ]
 INDEX = {name: i for i, (name, _, _) in enumerate(PAGES)}
 
@@ -168,7 +170,8 @@ def masthead(links, home="Meridian Status"):
 PUBLIC_NAV = [("Incident history", "mock-5.html"), ("Subscribe", "mock-6.html"), ("Support", "#")]
 ADMIN_NAV = [
     ("Dashboard", "mock-9.html"), ("Components", "mock-10.html"), ("Incidents", "mock-12.html"),
-    ("Subscribers", "mock-14.html"), ("API keys", "mock-13.html"), ("Audit", "mock-15.html"),
+    ("Subscribers", "mock-14.html"), ("Security", "mock-16.html"),
+    ("API keys", "mock-13.html"), ("Audit", "mock-15.html"),
     ("View page", "mock-1.html"),
 ]
 
@@ -651,10 +654,84 @@ files["mock-15.html"] = admin_shell(f"""
 <p class="small muted">Denied attempts are recorded alongside successful ones. A burst of
 <code>denied</code> rows against one API key is the signal that a leaked credential is being probed.</p>""")
 
+files["mock-16.html"] = admin_shell("""
+<section class="card">
+  <header>Two-factor authentication</header>
+  <div class="body">
+    <form class="stack" onsubmit="return false">
+      <p class="small muted">Add this to your authenticator, then enter the code it shows. Nothing changes about how
+      you sign in until you do -- so a scan that did not save cannot lock you out.</p>
+      <div>
+        <label>Setup key (manual entry)</label>
+        <code class="token">RGIF 54XF 3CX3 FF3G LPKW PZQZ K2Q3 E6V6</code>
+      </div>
+      <div>
+        <label>Provisioning URI</label>
+        <code class="token">otpauth://totp/Meridian%20Status:ada%40meridian.example?secret=RGIF54XF3CX3FF3GLPKWPZQZK2Q3E6V6&amp;issuer=Meridian+Status&amp;algorithm=SHA1&amp;digits=6&amp;period=30</code>
+      </div>
+      <div>
+        <label for="ac">Code from your authenticator</label>
+        <input id="ac" type="text" inputmode="numeric" maxlength="10" value="641965">
+      </div>
+      <div class="row">
+        <button type="submit">Turn on two-factor authentication</button>
+        <button type="button" class="secondary">Cancel</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="card">
+  <header>Recovery codes</header>
+  <div class="body stack">
+    <div class="notice success">Save these now -- each works once, and they are the only way in if you lose the device.</div>
+    <code class="token">CEZHL-PXWKQ-TQAEP-54YOD
+7JKN2-QVX3M-BD9WS-HGZ4T
+M2PQR-4XKDV-9SNTA-WYE7C
+XQ3JD-KM8VZ-P2RWN-5TFHB
+9WSDK-3ZQNM-XTVYJ-6PA2R</code>
+  </div>
+</section>
+
+<section class="card">
+  <header>Password</header>
+  <div class="body">
+    <form class="stack" onsubmit="return false">
+      <div><label for="cp">Current password</label><input id="cp" type="password" value="............"></div>
+      <div><label for="np">New password</label><input id="np" type="password" value="....................">
+        <p class="small muted">At least 12 characters. Length beats punctuation.</p></div>
+      <div><button type="submit">Change password</button></div>
+      <div class="notice success">Password changed. Your other sessions have been signed out.</div>
+    </form>
+  </div>
+</section>""")
+
+files["mock-17.html"] = """<main class="shell narrow">
+<section class="card">
+  <header>Sign in</header>
+  <div class="body">
+    <form class="stack" onsubmit="return false">
+      <p class="small muted">Enter the six-digit code from your authenticator, or one of your recovery codes.</p>
+      <div>
+        <label for="code">Verification code</label>
+        <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" value="379750">
+      </div>
+      <div class="row">
+        <button type="submit">Verify</button>
+        <button type="button" class="secondary">Start again</button>
+      </div>
+      <div class="notice error">That code is not valid.</div>
+    </form>
+  </div>
+</section>
+<p class="small muted">The password step returned a challenge and no session cookie. Until this code is accepted
+there is no session at all -- there is no partially-authenticated state to steal.</p>
+</main>"""
+
 # ------------------------------------------------------------------- write
 
 for name, body in files.items():
-    wide = name in {"mock-13.html", "mock-15.html", "mock-14.html"}
+    wide = name in {"mock-13.html", "mock-14.html", "mock-15.html"}
     with open(os.path.join(OUT, name), "w", encoding="utf-8") as fh:
         fh.write(shell(name, body, wide=wide))
 

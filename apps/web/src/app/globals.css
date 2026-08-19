@@ -150,6 +150,22 @@ a { color: var(--brand); }
 .update p { margin: 6px 0; }
 .update code { background: var(--bg-subtle); padding: 1px 4px; border-radius: 3px; font-size: 0.9em; }
 
+/*
+ * Layout utilities.
+ *
+ * These exist so no component needs a `style` attribute. Inline styles would
+ * force `style-src 'unsafe-inline'` into the Content-Security-Policy, and a
+ * policy with unsafe-inline in it is a policy that stops being evidence of
+ * anything.
+ */
+.grow { flex: 1; }
+.spread { justify-content: space-between; }
+.narrow { max-width: 420px; }
+.control-cell { width: 240px; }
+.tight { gap: 4px; }
+.choice { font-weight: 400; }
+.outcome-denied { color: var(--major); }
+
 .muted { color: var(--text-muted); }
 .small { font-size: 13px; }
 .stack { display: grid; gap: 12px; }

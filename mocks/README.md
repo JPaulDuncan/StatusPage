@@ -26,7 +26,7 @@ is not down. Numbers typed in by hand would have hidden that.
 
 ## The scenario
 
-All fifteen screens follow one story, so they can be read in order:
+All seventeen screens follow one story, so they can be read in order:
 
 | | Screen |
 | --- | --- |
@@ -36,6 +36,7 @@ All fifteen screens follow one story, so they can be read in order:
 | 8-9 | Signing in to the console, and what an operator sees on arrival |
 | 10-12 | Managing components, opening an incident, posting updates to it |
 | 13-15 | API keys, subscribers, and the audit trail of everything above |
+| 16-17 | Two-factor enrolment and password change, and the second step of signing in |
 
 A configuration change at 14:30 breaks a subset of API requests. The operator
 opens an incident, identifies the cause, rolls back, and monitors. The console

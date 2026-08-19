@@ -11,9 +11,13 @@ import { ipv4ToInt } from './ip';
  *
  * The guard is three checks: scheme, hostname literal, and resolved addresses.
  * Resolution matters because `evil.example.com` can simply have an A record of
- * 127.0.0.1. The residual gap is DNS rebinding between our check and the actual
- * connection; `fetchWebhook` closes most of it by pinning the request to the
- * address we validated.
+ * 127.0.0.1.
+ *
+ * The resolved addresses are returned rather than discarded, and the caller
+ * connects to one of them directly. That is what closes the DNS-rebinding
+ * window: if the hostname were handed to an HTTP client instead, a second
+ * lookup would happen between this check and the connection, and a record the
+ * attacker controls can answer differently each time.
  */
 
 const BLOCKED_V4_CIDRS = [
@@ -62,10 +66,10 @@ export async function assertPublicHttpUrl(rawUrl: string): Promise<UrlCheckResul
     return { ok: false, reason: 'internal hostnames are not accepted' };
   }
 
-  if (env().ALLOW_PRIVATE_WEBHOOK_TARGETS) {
-    return { ok: true, addresses: [] };
-  }
-
+  // Resolution happens even when private targets are permitted, because the
+  // caller pins its connection to the address returned here. Skipping it would
+  // hand the hostname back to the HTTP client and reopen the second lookup this
+  // check exists to eliminate.
   let addresses: string[];
   try {
     const records = await lookup(host, { all: true, verbatim: true });
@@ -74,6 +78,8 @@ export async function assertPublicHttpUrl(rawUrl: string): Promise<UrlCheckResul
     return { ok: false, reason: 'hostname does not resolve' };
   }
   if (addresses.length === 0) return { ok: false, reason: 'hostname does not resolve' };
+
+  if (env().ALLOW_PRIVATE_WEBHOOK_TARGETS) return { ok: true, addresses };
 
   for (const address of addresses) {
     if (!isPublicAddress(address)) {

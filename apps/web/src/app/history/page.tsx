@@ -37,7 +37,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
         ))}
       </section>
 
-      <div className="row" style={{ justifyContent: 'space-between' }}>
+      <div className="row spread">
         {current > 1 ? <Link className="button secondary" href={`/history?page=${current - 1}`}>Newer</Link> : <span />}
         <span className="small muted">
           Page {current} of {pages}

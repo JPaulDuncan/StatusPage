@@ -18,6 +18,9 @@ export type KeyPurpose =
   | 'unsubscribe'
   | 'confirmation'
   | 'compare'
+  | 'recovery-code'
+  | 'mfa-challenge'
+  | 'audit-chain'
   | 'ip-pepper'
   | 'secret-encryption';
 

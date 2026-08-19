@@ -4,7 +4,9 @@ import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { currentUser } from '@/lib/auth/session';
 import { env } from '@/lib/env';
+import { getMfaState } from '@/lib/repo/mfa';
 import { clientIp, ipAllowed } from '@/lib/security/ip';
+import { PATH_HEADER } from '@/lib/security/headers';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -31,6 +33,22 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const user = await currentUser();
   if (!user) redirect('/admin/login');
 
+  // When a second factor is mandatory, an operator who has not enrolled can
+  // reach the enrolment screen and nothing else. Turning REQUIRE_MFA on
+  // therefore does not lock anyone out -- it stops them working until they
+  // enrol, which is the point.
+  if (env().REQUIRE_MFA) {
+    const mfa = await getMfaState(user.id);
+    const path = headerList.get(PATH_HEADER);
+    // Fail *open on navigation, closed on action*: if the path header is
+    // missing we do not redirect, because a redirect loop would lock the
+    // console entirely. Nothing is lost by that -- every write still goes
+    // through the API guard, which refuses an unenrolled session outright.
+    if (!mfa.enrolled && path && !path.startsWith('/admin/security')) {
+      redirect('/admin/security');
+    }
+  }
+
   return (
     <div className="shell">
       <header className="masthead">
@@ -42,6 +60,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <Link href="/admin/components">Components</Link>
           <Link href="/admin/incidents">Incidents</Link>
           <Link href="/admin/subscribers">Subscribers</Link>
+          <Link href="/admin/security">Security</Link>
           {user.role === 'owner' || user.role === 'admin' ? <Link href="/admin/keys">API keys</Link> : null}
           {user.scopes.has('audit:read') ? <Link href="/admin/audit">Audit</Link> : null}
           <Link href="/">View page</Link>

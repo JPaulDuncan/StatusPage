@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export const POST = handler(async (request) => {
-  const ctx = await guard(request, { allowAnonymous: true });
+  const ctx = await guard(request, { allowAnonymous: true, allowUnenrolled: true });
 
   if (ctx.principal.type === 'user' && ctx.principal.sessionId) {
     // Revoked server-side as well as cleared client-side: a logout that only

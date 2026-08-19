@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "ioredis": "^5.11.1",
     "next": "^15.5.4",
     "pg": "^8.13.1",
     "react": "^19.0.0",

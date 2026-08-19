@@ -7,7 +7,7 @@ import type { IncidentWithDetail } from '@/lib/repo/incidents';
 export function IncidentCard({ incident, linkTitle = true }: { incident: IncidentWithDetail; linkTitle?: boolean }) {
   return (
     <article className="incident">
-      <div className="row" style={{ justifyContent: 'space-between' }}>
+      <div className="row spread">
         <h3>
           {linkTitle ? <Link href={`/incidents/${incident.id}`}>{incident.name}</Link> : incident.name}
         </h3>

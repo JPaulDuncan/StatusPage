@@ -5,7 +5,7 @@ export const runtime = 'nodejs';
 
 export default function LoginPage() {
   return (
-    <main className="shell" style={{ maxWidth: 420 }}>
+    <main className="shell narrow">
       <section className="card">
         <header>Sign in</header>
         <div className="body">

@@ -46,7 +46,23 @@ const schema = z.object({
    *  rate limiters get bypassed by a spoofed XFF. */
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
 
-  RATE_LIMIT_BACKEND: z.enum(['memory', 'database']).default('database'),
+  /**
+   * Where rate-limit counters live. All three run the same algorithm; see
+   * security/ratelimit.ts. `redis` needs REDIS_URL and falls back to
+   * `database` if Redis is unreachable.
+   */
+  RATE_LIMIT_BACKEND: z.enum(['memory', 'database', 'redis']).default('database'),
+
+  /** redis:// or rediss:// . TLS is not optional across a network boundary:
+   *  Redis authenticates with a password sent in the clear. */
+  REDIS_URL: z
+    .string()
+    .refine((v) => v.startsWith('redis://') || v.startsWith('rediss://'), 'must be a redis:// or rediss:// URL')
+    .optional(),
+  REDIS_TLS_REJECT_UNAUTHORIZED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v !== 'false'),
 
   EMAIL_PROVIDER: z.enum(['console', 'http']).default('console'),
   EMAIL_FROM: z.string().default('status@example.com'),
@@ -65,6 +81,20 @@ const schema = z.object({
 
   /** Shared secret required by POST /api/v1/jobs/* (notification drain, etc.). */
   JOB_TOKEN: z.string().min(24).optional(),
+
+  /**
+   * Require every operator to hold a second factor. When true, an account
+   * without TOTP enrolled can sign in and reach the enrolment screen and
+   * nothing else -- so turning it on does not lock out the people who have not
+   * enrolled yet, it just stops them doing anything until they do.
+   */
+  REQUIRE_MFA: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+
+  /** Issuer shown in an authenticator app next to the account name. */
+  MFA_ISSUER: z.string().min(1).max(64).default('StatusPage'),
 });
 
 export type Env = z.infer<typeof schema>;

@@ -13,6 +13,13 @@ Public reads need no credential. Everything else takes an API key issued in
 curl -H "Authorization: Bearer spk_4k7q2m9xab3f_…" https://status.example.com/api/v1/components
 ```
 
+Sign-in is two steps when the account holds a second factor: `POST
+/api/auth/login` returns `{"mfa_required": true, "challenge": "..."}` and **no**
+cookie, and `POST /api/auth/mfa/verify` exchanges the challenge plus a TOTP or
+recovery code for the session. There is no partially-authenticated state in
+between. `POST /api/auth/password` changes the signed-in operator's password and
+revokes their other sessions.
+
 The admin console uses a session cookie instead. Cookie-authenticated mutations
 additionally require a same-origin request and an `X-CSRF-Token` header; token
 callers are exempt, because a browser will not attach an `Authorization` header
@@ -274,6 +281,16 @@ exfiltrate a mailing list.
 
 Query: `page`, `per_page`, `action`, `outcome`. Includes denied attempts. The
 stored IP hash is not serialised.
+
+Every response carries an `integrity` object reporting whether the hash chain
+still verifies, so a caller sees a tampered log without having to ask:
+
+```json
+{ "integrity": { "verified": true, "entries_checked": 4213 }, "entries": [ … ] }
+```
+
+A failure names the first bad row and why — a modified entry, a row removed from
+the middle, or entries removed from the end.
 
 ### `GET /api/health`
 

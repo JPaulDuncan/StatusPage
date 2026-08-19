@@ -3,6 +3,7 @@ import { env } from '@/lib/env';
 import { bearerToken } from '@/lib/http/authorization';
 import { ApiError } from '@/lib/http/errors';
 import { safeEqual } from '@/lib/security/keys';
+import { pruneExpiredChallenges } from '@/lib/repo/mfa';
 import { pruneRateLimitCounters } from '@/lib/security/ratelimit';
 import { dispatchPending, pendingDeliveryCount } from './dispatch';
 
@@ -20,6 +21,7 @@ export interface JobSummary {
   failed: number;
   dropped: number;
   pruned_rate_limit_rows: number;
+  pruned_mfa_challenges: number;
   still_pending: number;
 }
 
@@ -39,9 +41,15 @@ export async function assertJobAuthorized(request: Request): Promise<void> {
 export async function runScheduledJobs(): Promise<JobSummary> {
   const dispatch = await dispatchPending();
   const pruned = await pruneRateLimitCounters();
+  const challenges = await pruneExpiredChallenges();
   const pending = await pendingDeliveryCount();
 
-  const summary: JobSummary = { ...dispatch, pruned_rate_limit_rows: pruned, still_pending: pending };
+  const summary: JobSummary = {
+    ...dispatch,
+    pruned_rate_limit_rows: pruned,
+    pruned_mfa_challenges: challenges,
+    still_pending: pending,
+  };
   await recordAudit({ actorType: 'system', action: 'job.dispatch', metadata: { ...summary } });
   return summary;
 }

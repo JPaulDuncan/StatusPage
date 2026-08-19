@@ -22,9 +22,13 @@ $EDITOR .env          # SECRET_KEY, JOB_TOKEN, POSTGRES_PASSWORD, ADMIN_EMAIL
 docker compose up --build web db scheduler
 ```
 
-Four services:
+Five services:
 
 - **db** — Postgres, never published outside the compose network.
+- **redis** — rate-limit counters, never published either. No persistence is
+  configured: losing these on restart costs one window of leniency, not data.
+  It still needs `REDIS_PASSWORD` — an unauthenticated Redis reachable on a
+  shared network is a shell.
 - **web** — the application. Read-only root filesystem, all capabilities
   dropped, `no-new-privileges`, unprivileged user, health-checked.
 - **scheduler** — a loop that POSTs to `/api/v1/jobs/dispatch` every 30 seconds.
@@ -92,6 +96,39 @@ Two Vercel-specific notes:
   per-instance, and Vercel runs many isolated instances, so a memory limiter
   silently multiplies every limit by the instance count.
 
+## Rate-limit backend
+
+`RATE_LIMIT_BACKEND` picks where counters live. All three options run the same
+sliding-window algorithm, so this is a choice about cost and sharing rather than
+about strictness.
+
+- `redis` — atomic (the whole decision is one Lua script), shared across
+  replicas, cheapest per check. Needs `REDIS_URL`. Use `rediss://` across any
+  network boundary; Redis authenticates with a password sent in the clear.
+- `database` — shared across replicas with no extra infrastructure. One
+  transaction per check. The default, and fine up to a busy status page.
+- `memory` — single process only. Correct on a laptop, silently wrong the
+  moment you scale to two containers.
+
+If Redis is configured but unreachable, the limiter degrades to `database` and
+logs it (once a minute, not once a request). Limiting keeps working; it just
+costs more.
+
+## Multi-factor authentication
+
+Operators enrol from **Security** in the console. Enrolment is two steps —
+generate, then prove a code — so a QR that never saved cannot lock anyone out.
+Ten single-use recovery codes are shown once at activation.
+
+Set `REQUIRE_MFA=true` to make it mandatory. This is safe to turn on with
+accounts already in place: an operator without a second factor can still sign in
+and reach the enrolment screen, and nothing else, until they enrol. Set
+`MFA_ISSUER` to whatever should appear beside the account in an authenticator.
+
+There is no email-based password reset. If an operator loses both their password
+and their recovery codes, another owner resets the account, or you re-run the
+bootstrap against the database.
+
 ## Behind a reverse proxy
 
 Terminate TLS at the proxy and forward to the container. The application sets
@@ -154,7 +191,10 @@ script. Take a backup before upgrading across a release that adds a migration.
 - [ ] `SECRET_KEY` set, stored in a secret manager, not in the image
 - [ ] `APP_URL` matches the public origin exactly, including scheme
 - [ ] `TRUSTED_PROXY_HOPS` matches the real topology
-- [ ] `RATE_LIMIT_BACKEND=database` if more than one instance runs
+- [ ] `RATE_LIMIT_BACKEND` is `redis` or `database` if more than one instance runs
+- [ ] `REDIS_URL` uses `rediss://` if Redis is not on a private network
+- [ ] `REQUIRE_MFA=true`, or every operator has enrolled anyway
+- [ ] Audit chain reports verified on `/admin/audit`
 - [ ] `JOB_TOKEN` set and a scheduler actually calling the endpoint
 - [ ] Owner password rotated away from the generated one
 - [ ] API keys have expiries and the narrowest scopes that work

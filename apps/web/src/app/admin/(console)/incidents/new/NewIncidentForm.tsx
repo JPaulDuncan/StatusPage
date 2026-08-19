@@ -47,7 +47,7 @@ export function NewIncidentForm({ components }: { components: ComponentOption[] 
       </div>
 
       <div className="row">
-        <div style={{ flex: 1 }}>
+        <div className="grow">
           <label htmlFor="status">Status</label>
           <select id="status" value={status} onChange={(e) => setStatus(e.target.value)}>
             {INCIDENT_STATUSES.filter((s) => s !== 'postmortem').map((s) => (
@@ -57,7 +57,7 @@ export function NewIncidentForm({ components }: { components: ComponentOption[] 
             ))}
           </select>
         </div>
-        <div style={{ flex: 1 }}>
+        <div className="grow">
           <label htmlFor="impact">Impact</label>
           <select id="impact" value={impact} onChange={(e) => setImpact(e.target.value)}>
             {IMPACTS.filter((i) => i !== 'maintenance').map((i) => (
@@ -86,7 +86,7 @@ export function NewIncidentForm({ components }: { components: ComponentOption[] 
 
       {components.length > 0 ? (
         <div className="row">
-          <div style={{ flex: 1 }}>
+          <div className="grow">
             <label htmlFor="components">Affected components</label>
             <select
               id="components"
@@ -102,7 +102,7 @@ export function NewIncidentForm({ components }: { components: ComponentOption[] 
               ))}
             </select>
           </div>
-          <div style={{ flex: 1 }}>
+          <div className="grow">
             <label htmlFor="component-status">Set those components to</label>
             <select id="component-status" value={componentStatus} onChange={(e) => setComponentStatus(e.target.value)}>
               <option value="">Leave unchanged</option>

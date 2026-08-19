@@ -3,17 +3,16 @@ import { isProduction } from '@/lib/env';
 /**
  * Response security headers, applied to every response from middleware.
  *
- * The CSP is nonce-based and carries no `unsafe-inline` for scripts. Next.js
- * emits inline bootstrap scripts, so the nonce is generated per request in
- * middleware, forwarded to the render via a request header, and read by the
- * root layout. `strict-dynamic` lets Next's bootstrap load its own chunks
- * without us enumerating them.
- *
- * `unsafe-inline` remains for styles only: Next injects inline style attributes
- * that cannot currently be nonced. It is a real (if narrow) gap and is called
- * out in SECURITY.md rather than quietly dropped.
+ * The CSP is nonce-based and carries no `unsafe-inline` at all -- not for
+ * scripts, and (unusually) not for styles either. Next.js emits inline
+ * bootstrap scripts, so the nonce is generated per request in middleware,
+ * forwarded to the render via a request header, and read by the framework.
+ * `strict-dynamic` lets Next's bootstrap load its own chunks without us
+ * enumerating them.
  */
 export const NONCE_HEADER = 'x-statuspage-nonce';
+/** Request path, forwarded so server components can branch on it. */
+export const PATH_HEADER = 'x-statuspage-path';
 
 /** Web Crypto rather than node:crypto: this runs in middleware, which Next.js
  *  executes on the Edge runtime where node built-ins are unavailable. */
@@ -32,7 +31,12 @@ export function contentSecurityPolicy(nonce: string): string {
     ['form-action', ["'self'"]],
     ['img-src', ["'self'", 'data:', 'https:']],
     ['font-src', ["'self'", 'data:']],
-    ['style-src', ["'self'", "'unsafe-inline'"]],
+    // No 'unsafe-inline'. Every layout tweak lives in globals.css as a class,
+    // so nothing in this application emits a style attribute or an inline
+    // <style> block. A CSP that allows inline styles still leaks data through
+    // crafted selectors given an injection point elsewhere, and -- worse --
+    // reads as protection while providing very little.
+    ['style-src', ["'self'"]],
     ['connect-src', ["'self'"]],
     [
       'script-src',

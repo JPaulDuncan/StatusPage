@@ -1,4 +1,4 @@
-import { verifyApiKey } from '@/lib/auth/apikey';
+import { tokenPrefix, verifyApiKey } from '@/lib/auth/apikey';
 import { resolveSessionToken, SESSION_COOKIE } from '@/lib/auth/session';
 import { PUBLIC_SCOPES, ROLE_SCOPES, type Scope } from '@/lib/auth/scopes';
 import { recordAudit, type AuditEntry } from '@/lib/audit';
@@ -27,6 +27,8 @@ export interface Principal {
   scopes: Set<Scope>;
   sessionId?: string;
   csrfSecret?: string;
+  /** Users only: whether the account holds an active second factor. */
+  mfaEnrolled?: boolean;
 }
 
 export const ANONYMOUS: Principal = {
@@ -52,6 +54,13 @@ export interface GuardOptions {
   rateLimitRule?: RateLimitRule;
   /** Allow unauthenticated access (public read endpoints). */
   allowAnonymous?: boolean;
+  /**
+   * Let a session through even when REQUIRE_MFA is set and the account has no
+   * second factor yet. Set only on the handful of endpoints an operator needs
+   * in order to enrol -- otherwise turning REQUIRE_MFA on would lock out
+   * everyone who has not enrolled, including the person trying to.
+   */
+  allowUnenrolled?: boolean;
 }
 
 const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -88,6 +97,20 @@ export async function guard(request: Request, options: GuardOptions = {}): Promi
   if (!limit.allowed) {
     await context.audit({ action: 'rate_limit.exceeded', outcome: 'denied', metadata: { bucket: rule.bucket } });
     throw ApiError.rateLimited(limit.retryAfterSeconds);
+  }
+
+  // A deployment that requires a second factor requires it for everything an
+  // operator does, not merely for signing in. Without this, enabling
+  // REQUIRE_MFA after accounts already exist would leave every existing
+  // password-only session fully privileged.
+  if (
+    env().REQUIRE_MFA &&
+    principal.type === 'user' &&
+    principal.mfaEnrolled === false &&
+    !options.allowUnenrolled
+  ) {
+    await context.audit({ action: 'authz.mfa_required', outcome: 'denied' });
+    throw new ApiError('forbidden', 'This deployment requires a second factor. Enrol one to continue.');
   }
 
   if (mutating) {
@@ -139,8 +162,28 @@ async function authenticate(request: Request): Promise<Principal> {
     // with a revoked key believe it still has read access.
     const token = bearerToken(request);
     if (!token) throw ApiError.unauthorized('Malformed Authorization header.');
+
+    // Budget the guesses against one key, not against one client. 256 bits of
+    // secret is not brute-forceable anyway; this bounds the noise and makes the
+    // attempt visible in the audit log rather than lost in ordinary 401s.
+    const prefix = tokenPrefix(token);
+    if (prefix) {
+      const attempts = await rateLimit(RATE_LIMITS.apiKeyFailure, `prefix:${prefix}`);
+      if (!attempts.allowed) throw ApiError.rateLimited(attempts.retryAfterSeconds);
+    }
+
     const key = await verifyApiKey(token);
-    if (!key) throw ApiError.unauthorized('The API key is invalid, expired or revoked.');
+    if (!key) {
+      await recordAudit({
+        actorType: 'anonymous',
+        action: 'auth.api_key.rejected',
+        outcome: 'denied',
+        ip: clientIp(request),
+        userAgent: request.headers.get('user-agent'),
+        metadata: { prefix: prefix ?? 'malformed' },
+      });
+      throw ApiError.unauthorized('The API key is invalid, expired or revoked.');
+    }
     return { type: 'api_key', id: key.id, label: key.name, scopes: new Set(key.scopes) };
   }
 
@@ -155,6 +198,7 @@ async function authenticate(request: Request): Promise<Principal> {
         scopes: new Set(ROLE_SCOPES[user.role]),
         sessionId: user.sessionId,
         csrfSecret: user.csrfSecret,
+        mfaEnrolled: user.mfaEnrolled,
       };
     }
     // An expired cookie is not an error for public reads; fall through.

@@ -63,9 +63,9 @@ export function KeyManager({ availableScopes }: { availableScopes: ScopeOption[]
 
       <div>
         <label>Scopes</label>
-        <div className="stack" style={{ gap: 4 }}>
+        <div className="stack tight">
           {availableScopes.map((option) => (
-            <label key={option.scope} style={{ fontWeight: 400 }}>
+            <label key={option.scope} className="choice">
               <input type="checkbox" checked={scopes.includes(option.scope)} onChange={() => toggle(option.scope)} />{' '}
               <code>{option.scope}</code> <span className="muted small">{option.description}</span>
             </label>

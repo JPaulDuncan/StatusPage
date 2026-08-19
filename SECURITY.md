@@ -54,6 +54,36 @@ no `Domain`, blocking a sibling subdomain from writing a session cookie for us.
 Two independent expiries run: idle (rolling, default 2 h) and absolute (fixed at
 login, default 24 h, never extended).
 
+**Multi-factor authentication** is TOTP (RFC 6238), implemented against
+node:crypto for the same reason the password hasher is: it is the code that
+decides whether someone gets in, it is about ninety lines, and every dependency
+on the authentication path is a dependency that can be compromised into an
+authentication bypass. It is verified against the RFC's own test vectors.
+
+Enrolment is two steps -- generate, then prove a code works -- so a QR code the
+phone never saved cannot lock an operator out. Activation issues ten single-use
+recovery codes, hashed like passwords, and revokes every other session, because
+those were established under weaker authentication. Removing the second factor
+requires the current password *and* a current code: an unlocked browser must not
+be a route to downgrading an account.
+
+Between the password and the code there is no session at all. The password step
+returns an opaque challenge -- a row that expires in five minutes, allows five
+attempts, and is destroyed on use -- and only the second step issues a cookie.
+There is no partially-authenticated state to steal. Codes are single-use: the
+accepted time step is recorded, so a code shoulder-surfed or captured by a
+phishing proxy cannot be replayed during the 90 seconds it would otherwise stay
+valid.
+
+`REQUIRE_MFA=true` makes it mandatory. An operator who has not enrolled can
+then reach the enrolment screen and nothing else -- the API guard refuses every
+other request from an unenrolled session -- so turning it on stops people
+working until they enrol rather than locking them out.
+
+**Password changes** are available to a signed-in operator who can supply their
+current password, and revoke every other session on success. There is still no
+email-based reset flow; see the gap list.
+
 **API keys** are `spk_<prefix>_<secret>`: a 12-character public prefix that is
 indexed and unique, and 256 bits of secret that is never stored. Verification is
 one indexed lookup plus one constant-time comparison. The fixed `spk_` marker
@@ -92,7 +122,10 @@ elements — bold, italic, code, lists, links — and never produces raw HTML.
 Link hrefs go through a scheme allowlist that strips control characters first, so
 `javascript:`, `data:`, `vbscript:` and the `java\nscript:` split-scheme trick
 all degrade to plain text. The CSP is nonce-based with `strict-dynamic` and
-carries no `unsafe-inline` for scripts.
+carries no `unsafe-inline` at all -- not for scripts, and not for styles either.
+Every layout rule lives in `globals.css` as a class, so nothing in the
+application emits a `style` attribute or an inline `<style>` block; this is
+verified in a real browser rather than assumed.
 
 **CSRF.** Two independent layers, both required for any cookie-authenticated
 mutation. First, origin checking: a request whose `Origin`/`Referer` is not our
@@ -141,6 +174,8 @@ silently multiplies the real limit by the replica count.
 | Bucket | Limit |
 | --- | --- |
 | Login (per IP and per address) | 10 / 15 min |
+| Second-factor verification | 5 / 5 min |
+| Failed API-key presentations (per key) | 20 / 5 min |
 | Authenticated reads | 600 / min |
 | Authenticated writes | 60 / min |
 | Anonymous reads | 300 / min |
@@ -167,6 +202,10 @@ API key on the API) still apply and do the real work, and the process logs a
 warning the first time it sees an unattributable request so this is never a
 silent no-op. Set `TRUSTED_PROXY_HOPS` correctly and none of this applies.
 
+Failed API-key presentations are budgeted per key rather than per client, so an
+attacker grinding one key's secret from a botnet does not get a fresh budget
+from every address.
+
 Bodies are capped at 256 KiB and rejected before parsing. Pagination is clamped.
 Database statements have a 10-second timeout, and connections a 5-second
 acquisition timeout, so a stuck query surfaces as a 503 rather than as a request
@@ -187,8 +226,18 @@ URL, no non-default port, no internal hostnames, and every resolved address is
 checked against the private/loopback/link-local/metadata ranges — because
 `evil.example.com` can simply have an A record of `169.254.169.254`. The check
 runs again at delivery time, not just at registration, since DNS changes.
-Deliveries do not follow redirects (a redirect would bounce a validated public
-endpoint to an internal one), have an 8-second timeout, and read at most 8 KiB of
+
+The connection is then made to the address the guard validated, not to the
+hostname. This is what closes the DNS-rebinding window: handing a hostname to an
+HTTP client means a second lookup happens between the check and the connection,
+and a record the attacker controls can answer "public" the first time and
+`169.254.169.254` the second. Delivery therefore uses `node:https` directly with
+the validated IP as the connect target, while `servername`, the `Host` header
+and `checkServerIdentity` all still carry the registered hostname -- so TLS is
+verified against the name, never against the IP.
+
+Deliveries do not follow redirects (a redirect would re-introduce the lookup
+this exists to avoid), have an 8-second timeout, and read at most 8 KiB of
 response.
 
 Webhook payloads are signed:
@@ -238,6 +287,28 @@ before the row is written.
 An audit write can never fail the operation it describes, but a silent drop
 would be its own incident, so failures are logged loudly.
 
+**Integrity.** The table is append-only at the database level: a trigger rejects
+every UPDATE and DELETE. That is not a boundary against a superuser -- they can
+disable the trigger -- but it stops every accident and every ordinary account.
+
+On top of that the rows are chained. Each carries an HMAC over its own canonical
+contents and the previous row's hash, keyed from `SECRET_KEY`, which lives in
+the environment rather than the database. An attacker who reaches Postgres alone
+therefore cannot edit a row and recompute the chain to match. Three tampering
+modes, and what catches each:
+
+| Tampering | Detected by |
+| --- | --- |
+| A row modified | its own hash no longer matches its contents |
+| A row removed from the middle | the next row's recorded `prev_hash` no longer matches what precedes it |
+| Rows removed from the end | the sequence's `last_value` stays ahead of the highest surviving row -- sequences do not roll back |
+
+All three are exercised against a live database in the test suite. The result is
+reported on the audit page and in `GET /api/v1/audit`, so an operator sees it
+without having to know to ask. This does not prevent tampering; it makes
+tampering detectable, which is the most a log stored beside the application can
+honestly offer. Shipping rows off-box remains the stronger answer.
+
 ## MCP-specific considerations
 
 Covered in full in [docs/MCP.md](docs/MCP.md). In summary:
@@ -282,41 +353,58 @@ set of CIDRs, and fails closed when the client address cannot be determined.
 
 Honest accounting of what is weaker than it looks.
 
-- **`style-src` still allows `'unsafe-inline'`.** Next.js injects inline style
-  attributes that cannot currently be nonced. Script injection is fully blocked;
-  CSS injection is not, which permits some data exfiltration via crafted
-  selectors on a page that already has an injection point.
-- **No multi-factor authentication.** Password plus rate limiting is the whole
-  of operator authentication. For anything customer-facing, put an SSO proxy in
-  front of `/admin` — the session layer is designed to sit behind one.
-- **No password reset flow.** Deliberate for now: a reset flow is a whole
-  additional attack surface (token lifetime, email trust, account enumeration),
-  and an operator with database access can re-run the bootstrap. Do not ship
-  this to a team of twenty without building one.
-- **Fixed-window rate limiting** admits a burst of up to 2× the limit across a
-  window boundary. Acceptable for blunting credential stuffing and scraping;
-  not a billing meter.
-- **DNS rebinding between SSRF check and connection.** Resolved addresses are
-  validated and redirects refused, but the guard does not pin the connection to
-  the validated address. A determined attacker with a fast-flipping DNS record
-  has a small window.
+- **No email-based password reset.** A signed-in operator can change their own
+  password, but an operator who has forgotten it needs another owner, or
+  database access, to recover. A reset flow is an authentication bypass with a
+  stamp of approval on it -- token lifetime, email trust and account enumeration
+  all have to be right at once -- so it is not built rather than built badly.
+- **MFA enrolment shows a setup key, not a QR code.** Rendering a QR would mean
+  either a dependency on the authentication path or a few hundred lines of
+  encoder; the `otpauth://` URI and the grouped manual-entry key work with every
+  authenticator, with more typing.
+- **Recovery codes are the whole account-recovery story.** Run out of them with
+  a lost device and another owner has to intervene.
+- **Audit integrity is detection, not prevention.** A superuser can disable the
+  trigger, and one who also holds `SECRET_KEY` can recompute the chain. Rows are
+  not shipped off-box.
+- **The sliding window is an approximation.** It weights the previous window
+  rather than storing a timestamp per request, so it can be off by a rounding
+  error at the boundary. It cannot be off by a burst, which was the point.
 - **`frame-ancestors 'none'` blocks embedding the status page.** Many teams want
   a status widget in their own dashboard. Relaxing this for the public routes
   only is a one-line change in `src/lib/security/headers.ts`; it is not done by
   default because clickjacking on the admin console is the worse outcome.
 - **No per-tenant isolation.** One deployment hosts one page. Every table carries
   a `page_id`, so multi-tenancy is a routing change rather than a migration, but
-  nothing in the current code can address a second page — which keeps
+  nothing in the current code can address a second page -- which keeps
   tenant-isolation bugs out of scope entirely.
+- **The MCP server's own HTTP rate limiter is per-process.** It is designed to
+  run as a single instance; replicate it and the limit multiplies. Its upstream
+  calls are still limited by the status page itself, which is the limit that
+  matters.
 - **The `console` email provider logs message bodies**, including recipient
   addresses. It is the default so a fresh deployment cannot email real people by
   accident; do not leave it on in production with real subscribers.
+- **Redis is trusted once reachable.** A rate-limit backend that an attacker
+  controls can be made to permit everything. Keep it on a private network, give
+  it a password, and use `rediss://` across any boundary.
+
+## Closed since the first release
+
+Recorded because the reasoning still applies to anyone evaluating the design:
+fixed-window rate limiting (2x boundary burst), `unsafe-inline` in `style-src`,
+the DNS-rebinding window between the SSRF check and the connection, the absence
+of multi-factor authentication, and an audit log that could be edited by anyone
+with database access.
 
 ## What is deliberately not built
 
 - **Sessions in a JWT.** Revocation matters more than statelessness here.
 - **An ORM.** Hand-written parameterised SQL is auditable in a way a query
   builder's generated output is not, and this schema is small.
+- **SMS or email as a second factor.** Both are recoverable by an attacker who
+  controls the carrier or the mailbox, and email as a second factor is
+  circular when email is also the account identifier.
 - **A rich Markdown/HTML editor for incident bodies.** Every sanitiser is a
   moving target; a restricted subset that cannot express HTML has no bypass to
   find.
