@@ -7,7 +7,7 @@
   "crons": [
     {
       "path": "/api/v1/jobs/cron",
-      "schedule": "*/5 * * * *"
+      "schedule": "30 9 * * *"
     }
   ],
   "headers": [
