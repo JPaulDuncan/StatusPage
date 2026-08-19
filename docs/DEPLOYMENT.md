@@ -75,26 +75,57 @@ useful to a stranger.
 
 ## Vercel
 
-1. Import the repository. `vercel.json` sets the build command, output directory
-   and cron entry.
-2. Set the environment variables from `.env.example`. Use a pooled connection
-   string (Neon, Supabase pooler, PgBouncer) — serverless functions open
+This is an npm workspace, so the one setting that matters is **Root Directory**.
+
+1. Import the repository.
+2. In **Settings → General**, set **Root Directory** to `apps/web`.
+   Leave "Include source files outside of the Root Directory" enabled -- the
+   workspace's `package.json` and lockfile live at the repository root and the
+   install step needs them.
+3. Leave Build Command, Output Directory and Install Command on their defaults.
+   Vercel detects Next.js, installs from the workspace root, runs `next build`
+   inside `apps/web`, and finds `.next` there.
+4. Set the environment variables from `.env.example`. Use a pooled connection
+   string (Neon, Supabase pooler, PgBouncer) -- serverless functions open
    connections per instance and will exhaust a direct-connection limit.
-3. Set `DATABASE_SSL=require`, or `no-verify` if your provider still ships a
+5. Set `DATABASE_SSL=require`, or `no-verify` if your provider still ships a
    self-signed certificate.
-4. Set `CRON_SECRET` to the same value as `JOB_TOKEN`. Vercel Cron sends it as
+6. Set `CRON_SECRET` to the same value as `JOB_TOKEN`. Vercel Cron sends it as
    `Authorization: Bearer …`, which is what `GET /api/v1/jobs/cron` checks.
-5. Run migrations once against the production database:
+7. Run migrations once against the production database:
    `DATABASE_URL=… npm run migrate`.
 
-Two Vercel-specific notes:
+### Why `vercel.json` carries no paths
 
-- **Cron granularity.** Hobby projects get daily cron only; notification
-  delivery will be batched to once a day, which is useless for an incident feed.
-  Use a Pro plan, or drive `/api/v1/jobs/dispatch` from an external scheduler.
-- **`RATE_LIMIT_BACKEND` must stay `database`.** The in-process limiter is
+Relative paths in `vercel.json` resolve against the **Root Directory**, not the
+repository root. So with Root Directory set to `apps/web`, an
+`outputDirectory` of `apps/web/.next` is looked for at
+`apps/web/apps/web/.next` and the deploy fails with:
+
+```
+Error: The Next.js output directory "apps/web/.next" was not found at
+"/vercel/path0/apps/web/apps/web/.next".
+```
+
+An `installCommand` of `npm ci` fails the same way, one step later: run inside
+`apps/web` there is no lockfile to install from.
+
+Rather than write paths that are correct for exactly one value of a dashboard
+setting, `vercel.json` sets no paths at all and lets Vercel's own detection
+place them. What it does carry -- `crons` and `headers` -- is expressed in URL
+routes, which are independent of where the project root sits.
+
+### Vercel-specific notes
+
+- **Cron granularity.** Hobby projects get daily cron only, which is what the
+  committed `30 9 * * *` schedule reflects. Notification delivery then drains
+  once a day: an incident update will not reach subscribers until the next run.
+  For anything real, use a Pro plan with a minute-level schedule, or point an
+  external scheduler at `POST /api/v1/jobs/dispatch` instead.
+- **`RATE_LIMIT_BACKEND` must not be `memory`.** The in-process limiter is
   per-instance, and Vercel runs many isolated instances, so a memory limiter
-  silently multiplies every limit by the instance count.
+  silently multiplies every limit by the instance count. Use `database`, or
+  `redis` with a managed Redis.
 
 ## Rate-limit backend
 

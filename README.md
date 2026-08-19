@@ -80,10 +80,11 @@ not set one, and the app says so loudly on every boot.
 
 ### Vercel
 
-Push the repo, import it, and set the environment variables from
-`.env.example`. `vercel.json` already declares the cron entry that drives
-notification delivery. Details and caveats in
-[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Import the repo and set **Root Directory** to `apps/web` -- this is an npm
+workspace, and that one setting is what makes the build resolve. Leave Build
+Command, Output Directory and Install Command on their defaults, then set the
+environment variables from `.env.example`. Details, and why `vercel.json`
+deliberately contains no paths, in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Screen mocks
 
