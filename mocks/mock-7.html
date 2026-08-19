@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock 7 - Public: Subscription confirmed</title>
+<!-- The application's real stylesheet. These mocks deliberately do not carry a
+     copy of it: a design change should show up here, not silently diverge. -->
+<link rel="stylesheet" href="../apps/web/src/app/globals.css">
+
+<style>
+  /* Not part of the product. A review strip so the mocks can be walked in order. */
+  .mock-bar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 8px 16px; font-size: 12px;
+    background: #172b4d; color: #cfd8e6;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .mock-bar a { color: #9dc0ff; text-decoration: none; }
+  .mock-bar a:hover { text-decoration: underline; }
+  .mock-bar .off { opacity: 0.35; }
+  .mock-bar .tag {
+    background: rgba(255,255,255,0.12); border-radius: 3px;
+    padding: 2px 7px; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .mock-bar .spacer { flex: 1; }
+</style>
+</head>
+<body>
+<nav class="mock-bar">
+  <span class="tag">Public</span>
+  <strong>Subscription confirmed</strong>
+  <span class="spacer"></span>
+  <span>Mock 7 of 15</span>
+  <a href="mock-6.html">&larr; prev</a>
+  <a href="index.html">index</a>
+  <a href="mock-8.html">next &rarr;</a>
+</nav>
+<main class="shell">
+<section class="card">
+  <header>Subscription confirmation</header>
+  <div class="body stack">
+    <div class="notice success">Confirmed. You will receive updates for the components you selected.</div>
+    <a href="mock-1.html">Back to the status page</a>
+  </div>
+</section>
+</main>
+</body>
+</html>

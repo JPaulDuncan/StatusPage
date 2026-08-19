@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock 5 - Public: Incident history</title>
+<!-- The application's real stylesheet. These mocks deliberately do not carry a
+     copy of it: a design change should show up here, not silently diverge. -->
+<link rel="stylesheet" href="../apps/web/src/app/globals.css">
+
+<style>
+  /* Not part of the product. A review strip so the mocks can be walked in order. */
+  .mock-bar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 8px 16px; font-size: 12px;
+    background: #172b4d; color: #cfd8e6;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .mock-bar a { color: #9dc0ff; text-decoration: none; }
+  .mock-bar a:hover { text-decoration: underline; }
+  .mock-bar .off { opacity: 0.35; }
+  .mock-bar .tag {
+    background: rgba(255,255,255,0.12); border-radius: 3px;
+    padding: 2px 7px; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .mock-bar .spacer { flex: 1; }
+</style>
+</head>
+<body>
+<nav class="mock-bar">
+  <span class="tag">Public</span>
+  <strong>Incident history</strong>
+  <span class="spacer"></span>
+  <span>Mock 5 of 15</span>
+  <a href="mock-4.html">&larr; prev</a>
+  <a href="index.html">index</a>
+  <a href="mock-6.html">next &rarr;</a>
+</nav>
+<main class="shell">
+<header class="masthead"><h1><a href="mock-1.html" style="color:inherit;text-decoration:none">Meridian Status</a></h1>
+<nav><a href="mock-1.html">Current status</a></nav></header>
+<section class="card">
+  <header>Incident history</header>
+  <article class="incident"><div class="row" style="justify-content: space-between"><h3><a href="mock-4.html">Elevated API error rates</a></h3><span class="impact" data-impact="major">major</span></div><div class="update"><div class="head">Monitoring<span class="time">19 Aug 2026, 15:24 UTC</span></div><p>The configuration change has been rolled back and error rates have returned to baseline.</p></div></article><article class="incident"><div class="row" style="justify-content: space-between"><h3><a href="mock-4.html">Search results delayed</a></h3><span class="impact" data-impact="minor">minor</span></div><div class="update"><div class="head">Resolved<span class="time">12 Aug 2026, 11:07 UTC</span></div><p>The index rebuild finished and search latency is back to normal. No data was lost.</p></div></article><article class="incident"><div class="row" style="justify-content: space-between"><h3><a href="mock-4.html">Storage migration</a></h3><span class="impact" data-impact="maintenance">maintenance</span></div><p class="small muted">Scheduled 5 Aug 2026, 02:00 UTC until 5 Aug 2026, 06:00 UTC</p><div class="update"><div class="head">Completed<span class="time">5 Aug 2026, 04:41 UTC</span></div><p>The migration completed ahead of schedule. All services are operating normally.</p></div></article><article class="incident"><div class="row" style="justify-content: space-between"><h3><a href="mock-4.html">Webhook delivery backlog</a></h3><span class="impact" data-impact="minor">minor</span></div><div class="update"><div class="head">Resolved<span class="time">28 Jul 2026, 19:15 UTC</span></div><p>The backlog has drained. Every queued delivery was retried; none were dropped.</p></div></article><article class="incident"><div class="row" style="justify-content: space-between"><h3><a href="mock-4.html">Authentication outage</a></h3><span class="impact" data-impact="critical">critical</span></div><div class="update"><div class="head">Postmortem<span class="time">16 Jul 2026, 10:00 UTC</span></div><p>Full write-up published. Root cause was an expired intermediate certificate that our monitoring did not cover. Certificate expiry is now alerted on at 30 days.</p></div></article>
+</section>
+<div class="row" style="justify-content: space-between">
+  <span></span>
+  <span class="small muted">Page 1 of 4</span>
+  <a class="button secondary" href="#">Older</a>
+</div>
+<footer class="site"><p>Machine-readable status: <a href="#">/api/v1/summary</a></p></footer>
+</main>
+</body>
+</html>

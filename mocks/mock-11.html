@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock 11 - Admin: Open a new incident</title>
+<!-- The application's real stylesheet. These mocks deliberately do not carry a
+     copy of it: a design change should show up here, not silently diverge. -->
+<link rel="stylesheet" href="../apps/web/src/app/globals.css">
+
+<style>
+  /* Not part of the product. A review strip so the mocks can be walked in order. */
+  .mock-bar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 8px 16px; font-size: 12px;
+    background: #172b4d; color: #cfd8e6;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .mock-bar a { color: #9dc0ff; text-decoration: none; }
+  .mock-bar a:hover { text-decoration: underline; }
+  .mock-bar .off { opacity: 0.35; }
+  .mock-bar .tag {
+    background: rgba(255,255,255,0.12); border-radius: 3px;
+    padding: 2px 7px; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .mock-bar .spacer { flex: 1; }
+</style>
+</head>
+<body>
+<nav class="mock-bar">
+  <span class="tag">Admin</span>
+  <strong>Open a new incident</strong>
+  <span class="spacer"></span>
+  <span>Mock 11 of 15</span>
+  <a href="mock-10.html">&larr; prev</a>
+  <a href="index.html">index</a>
+  <a href="mock-12.html">next &rarr;</a>
+</nav>
+<div class="shell">
+<header class="masthead"><h1><a href="mock-9.html" style="color:inherit;text-decoration:none">Admin</a></h1>
+<nav><a href="mock-9.html">Dashboard</a><a href="mock-10.html">Components</a><a href="mock-12.html">Incidents</a><a href="mock-14.html">Subscribers</a><a href="mock-13.html">API keys</a><a href="mock-15.html">Audit</a><a href="mock-1.html">View page</a></nav></header>
+<p class="small muted">Signed in as ada@meridian.example (owner)</p>
+
+<section class="card">
+  <header>Open a new incident</header>
+  <div class="body">
+    <form class="stack" onsubmit="return false">
+      <div><label for="title">Title</label>
+        <input id="title" type="text" value="Elevated API error rates"></div>
+      <div class="row">
+        <div style="flex:1"><label for="st">Status</label>
+          <select id="st"><option>investigating</option><option>identified</option><option>monitoring</option></select></div>
+        <div style="flex:1"><label for="im">Impact</label>
+          <select id="im"><option>none</option><option>minor</option><option selected>major</option><option>critical</option></select></div>
+      </div>
+      <div>
+        <label for="body">First update</label>
+        <textarea id="body">We are investigating elevated error rates on the API. Some requests are returning 500 responses. Web application sign-in is unaffected.</textarea>
+        <p class="small muted">A restricted Markdown subset is supported: **bold**, _italic_, `code`, lists,
+        and http(s) links.</p>
+      </div>
+      <div class="row">
+        <div style="flex:1"><label for="cmp">Affected components</label>
+          <select id="cmp" multiple size="6"><option>API</option><option>Web application</option><option>Authentication</option><option>Database</option><option>Background jobs</option><option>Search index</option><option>CDN</option><option>Webhooks</option></select></div>
+        <div style="flex:1"><label for="cs">Set those components to</label>
+          <select id="cs"><option>Leave unchanged</option><option>Operational</option><option>Under Maintenance</option><option>Degraded Performance</option><option selected>Partial Outage</option><option>Major Outage</option></select></div>
+      </div>
+      <label><input type="checkbox" checked> Notify subscribers</label>
+      <div><button type="submit">Publish incident</button></div>
+    </form>
+  </div>
+</section>
+</div>
+</body>
+</html>

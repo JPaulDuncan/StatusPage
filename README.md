@@ -84,6 +84,16 @@ Push the repo, import it, and set the environment variables from
 notification delivery. Details and caveats in
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
+## Screen mocks
+
+`mocks/` holds a static preview of every screen -- the public page healthy and
+mid-incident, the incident and history views, subscribe, and the whole admin
+console. Open `mocks/index.html` in a browser; no server or database needed.
+
+They link the application's real `globals.css` rather than a copy, and their
+uptime percentages are computed with the same weighting as the product, so a
+mock cannot quietly drift into showing a different design or different numbers.
+
 ## Layout
 
 ```
