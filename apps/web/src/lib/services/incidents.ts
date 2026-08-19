@@ -5,10 +5,13 @@ import {
   addIncidentUpdate,
   createIncident,
   getIncident,
+  listIncidents,
   restoreComponentsAfterResolve,
   UnknownComponentError,
   type IncidentWithDetail,
 } from '@/lib/repo/incidents';
+import { serializeIncident } from '@/lib/http/serialize';
+import type { Principal } from '@/lib/http/guard';
 import { enqueueDeliveries } from '@/lib/repo/subscribers';
 import type { AnyStatus } from '@/lib/domain/incidents';
 
@@ -118,4 +121,48 @@ export async function postIncidentUpdate(input: PostUpdateInput): Promise<Incide
   }
 
   return result.incident;
+}
+
+export interface IncidentListQuery {
+  page: number;
+  per_page: number;
+  status?: string | undefined;
+  unresolved?: boolean | undefined;
+}
+
+export interface IncidentListPage {
+  items: ReturnType<typeof serializeIncident>[];
+  pagination: { page: number; per_page: number; total: number };
+}
+
+/**
+ * The listing behind `GET /api/v1/incidents` and
+ * `GET /api/v1/scheduled-maintenances`, which differ only in scope, kind and
+ * the key they publish the array under.
+ *
+ * It exists mainly to own one rule in one place: unpublished records are served
+ * to authenticated callers and to nobody else. That invariant was previously
+ * written out per route, which is exactly the sort of thing that survives four
+ * copies and quietly loses the fifth.
+ */
+export async function listIncidentsPage(input: {
+  pageId: string;
+  kind: 'incident' | 'maintenance';
+  query: IncidentListQuery;
+  principal: Principal;
+}): Promise<IncidentListPage> {
+  const { items, total } = await listIncidents({
+    pageId: input.pageId,
+    kind: input.kind,
+    status: input.query.status,
+    unresolved: input.query.unresolved,
+    page: input.query.page,
+    perPage: input.query.per_page,
+    includeHidden: input.principal.type !== 'anonymous',
+  });
+
+  return {
+    items: items.map(serializeIncident),
+    pagination: { page: input.query.page, per_page: input.query.per_page, total },
+  };
 }

@@ -2,7 +2,7 @@ import { listApiKeys } from '@/lib/auth/apikey';
 import { currentUser } from '@/lib/auth/session';
 import { ROLE_SCOPES, SCOPE_DESCRIPTIONS } from '@/lib/auth/scopes';
 import { KeyManager } from './KeyManager';
-import { formatDate } from '../../../components/IncidentCard';
+import { formatDate } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';

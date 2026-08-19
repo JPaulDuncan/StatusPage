@@ -64,6 +64,9 @@ export type RouteContext<P extends Record<string, string> = Record<string, never
   params: Promise<P>;
 };
 
+/** Every dynamic route in this API is keyed by a single `[id]` segment. */
+export type IdRouteContext = RouteContext<{ id: string }>;
+
 /** Wraps a route handler so no thrown value can escape as an unformatted 500. */
 export function handler<C = RouteContext>(fn: (request: Request, context: C) => Promise<NextResponse>) {
   return async (request: Request, context: C): Promise<NextResponse> => {

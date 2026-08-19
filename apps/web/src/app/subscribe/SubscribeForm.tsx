@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { apiFetch } from '@/app/api-client';
+import { useSubmit } from '@/app/hooks/useSubmit';
 
 interface ComponentOption {
   id: string;
@@ -18,55 +20,38 @@ export function SubscribeForm({ components }: { components: ComponentOption[] })
   const [kind, setKind] = useState<'email' | 'webhook'>('email');
   const [value, setValue] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
-  const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [secret, setSecret] = useState<string | null>(null);
+  const { pending, error, submit } = useSubmit('Could not reach the server. Try again shortly.');
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    setPending(true);
-    setMessage(null);
+  const onSubmit = submit(async () => {
+    setSuccess(null);
     setSecret(null);
 
-    try {
-      const response = await fetch('/api/v1/subscribers', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(
-          kind === 'email'
-            ? { kind: 'email', email: value, component_ids: selected }
-            : { kind: 'webhook', endpoint: value, component_ids: selected },
-        ),
-      });
-      const payload = (await response.json()) as {
-        error?: { message?: string; fields?: Array<{ message: string }> };
-        signing_secret?: string | null;
-      };
+    // `anonymous`: this endpoint is reached without a session, so there is no
+    // CSRF token to send. Everything else -- the error envelope, the field-level
+    // messages -- comes from the shared client.
+    const payload = await apiFetch<{ signing_secret?: string | null }>('/api/v1/subscribers', {
+      method: 'POST',
+      anonymous: true,
+      body: JSON.stringify(
+        kind === 'email'
+          ? { kind: 'email', email: value, component_ids: selected }
+          : { kind: 'webhook', endpoint: value, component_ids: selected },
+      ),
+    });
 
-      if (!response.ok) {
-        const detail = payload.error?.fields?.[0]?.message ?? payload.error?.message ?? 'Subscription failed.';
-        setMessage({ tone: 'error', text: detail });
-        return;
-      }
-
-      if (kind === 'webhook' && payload.signing_secret) setSecret(payload.signing_secret);
-      setMessage({
-        tone: 'success',
-        text:
-          kind === 'email'
-            ? 'If that address can receive mail, a confirmation link is on its way.'
-            : 'Webhook registered.',
-      });
-      setValue('');
-    } catch {
-      setMessage({ tone: 'error', text: 'Could not reach the server. Try again shortly.' });
-    } finally {
-      setPending(false);
-    }
-  }
+    if (kind === 'webhook' && payload.signing_secret) setSecret(payload.signing_secret);
+    setSuccess(
+      kind === 'email'
+        ? 'If that address can receive mail, a confirmation link is on its way.'
+        : 'Webhook registered.',
+    );
+    setValue('');
+  });
 
   return (
-    <form onSubmit={submit} className="stack">
+    <form onSubmit={onSubmit} className="stack">
       <div className="row">
         <label>
           <input type="radio" name="kind" checked={kind === 'email'} onChange={() => setKind('email')} /> Email
@@ -114,7 +99,8 @@ export function SubscribeForm({ components }: { components: ComponentOption[] })
         </button>
       </div>
 
-      {message ? <div className={`notice ${message.tone}`}>{message.text}</div> : null}
+      {error ? <div className="notice error">{error}</div> : null}
+      {success ? <div className="notice success">{success}</div> : null}
       {secret ? (
         <div className="stack">
           <div className="notice">Save this signing secret now. It is not recoverable.</div>

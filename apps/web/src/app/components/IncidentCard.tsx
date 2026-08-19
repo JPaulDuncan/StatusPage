@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { INCIDENT_STATUS_LABELS } from '@/lib/domain/status';
+import { formatDate } from '@/lib/format';
 import { renderMarkdown } from '@/lib/security/markdown';
 import type { IncidentWithDetail } from '@/lib/repo/incidents';
 
@@ -35,13 +36,4 @@ export function IncidentCard({ incident, linkTitle = true }: { incident: Inciden
       ))}
     </article>
   );
-}
-
-export function formatDate(value: Date | string): string {
-  const date = typeof value === 'string' ? new Date(value) : value;
-  return new Intl.DateTimeFormat('en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'UTC',
-  }).format(date) + ' UTC';
 }

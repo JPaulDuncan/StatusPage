@@ -1,24 +1,13 @@
-import { guard } from '@/lib/http/guard';
 import { ApiError } from '@/lib/http/errors';
-import { handler, json, type RouteContext } from '@/lib/http/respond';
+import { requireKeyAdmin } from '@/lib/http/admin-session';
+import { handler, json, type IdRouteContext } from '@/lib/http/respond';
 import { revokeApiKey } from '@/lib/auth/apikey';
-import { currentUser } from '@/lib/auth/session';
-
-type IdContext = RouteContext<{ id: string }>;
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-export const DELETE = handler(async (request, context: IdContext) => {
-  const ctx = await guard(request, { mutating: true });
-  if (ctx.principal.type === 'anonymous') throw ApiError.unauthorized();
-  if (ctx.principal.type !== 'user') throw ApiError.forbidden('API keys can only be revoked from an admin session.');
-
-  const user = await currentUser();
-  if (!user || (user.role !== 'owner' && user.role !== 'admin')) {
-    throw ApiError.forbidden('Only owners and admins can revoke API keys.');
-  }
-
+export const DELETE = handler(async (request, context: IdRouteContext) => {
+  const { ctx } = await requireKeyAdmin(request, 'revoked');
   const { id } = await context.params;
   const revoked = await revokeApiKey(id);
 

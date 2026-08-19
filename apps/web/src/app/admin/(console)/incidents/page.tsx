@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { getPage } from '@/lib/repo/page';
 import { listIncidents } from '@/lib/repo/incidents';
-import { formatDate } from '../../../components/IncidentCard';
+import { IncidentTable } from '../IncidentTable';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -30,33 +30,5 @@ export default async function AdminIncidentsPage() {
         <IncidentTable rows={maintenances.items} />
       </section>
     </>
-  );
-}
-
-function IncidentTable({ rows }: { rows: Awaited<ReturnType<typeof listIncidents>>['items'] }) {
-  if (rows.length === 0) return <div className="body muted">Nothing here yet.</div>;
-  return (
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Status</th>
-          <th>Impact</th>
-          <th>Started</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.id}>
-            <td>
-              <Link href={`/admin/incidents/${row.id}`}>{row.name}</Link>
-            </td>
-            <td>{row.status}</td>
-            <td>{row.impact}</td>
-            <td className="small muted">{formatDate(row.started_at)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }

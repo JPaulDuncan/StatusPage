@@ -1,18 +1,16 @@
 import { guard } from '@/lib/http/guard';
 import { ApiError } from '@/lib/http/errors';
-import { handler, json, parseQuery, type RouteContext } from '@/lib/http/respond';
+import { handler, json, parseQuery, type IdRouteContext } from '@/lib/http/respond';
 import { componentUptime, getComponent } from '@/lib/repo/components';
 import { getPage } from '@/lib/repo/page';
 import { overallUptime } from '@/lib/domain/uptime';
 import { uptimeQuerySchema } from '@/lib/validation';
 import { looksLikeId } from '@/lib/ids';
 
-type IdContext = RouteContext<{ id: string }>;
-
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-export const GET = handler(async (request, context: IdContext) => {
+export const GET = handler(async (request, context: IdRouteContext) => {
   await guard(request, { scope: 'components:read', allowAnonymous: true, mutating: false });
 
   const { id } = await context.params;

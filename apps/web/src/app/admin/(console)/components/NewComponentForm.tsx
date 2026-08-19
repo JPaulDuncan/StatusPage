@@ -2,36 +2,27 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiFetch, ApiClientError } from '../../client';
+import { apiFetch } from '@/app/api-client';
+import { useSubmit } from '@/app/hooks/useSubmit';
 
 export function NewComponentForm() {
   const router = useRouter();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { pending, error, submit } = useSubmit('Could not create component.');
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    setPending(true);
-    setError(null);
-    try {
-      await apiFetch('/api/v1/components', {
-        method: 'POST',
-        body: JSON.stringify({ name, description: description || null }),
-      });
-      setName('');
-      setDescription('');
-      router.refresh();
-    } catch (err) {
-      setError(err instanceof ApiClientError ? (err.fields?.[0]?.message ?? err.message) : 'Could not create component.');
-    } finally {
-      setPending(false);
-    }
-  }
+  const onSubmit = submit(async () => {
+    await apiFetch('/api/v1/components', {
+      method: 'POST',
+      body: JSON.stringify({ name, description: description || null }),
+    });
+    setName('');
+    setDescription('');
+    router.refresh();
+  });
 
   return (
-    <form onSubmit={submit} className="stack">
+    <form onSubmit={onSubmit} className="stack">
       <div>
         <label htmlFor="name">Name</label>
         <input id="name" type="text" required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />

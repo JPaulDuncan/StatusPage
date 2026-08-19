@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiFetch, ApiClientError } from '../../../client';
+import { apiFetch } from '@/app/api-client';
+import { useSubmit } from '@/app/hooks/useSubmit';
 import { COMPONENT_STATUSES, COMPONENT_STATUS_LABELS, IMPACTS, INCIDENT_STATUSES } from '@/lib/domain/status';
 
 interface ComponentOption {
@@ -19,37 +20,27 @@ export function NewIncidentForm({ components }: { components: ComponentOption[] 
   const [componentIds, setComponentIds] = useState<string[]>([]);
   const [componentStatus, setComponentStatus] = useState<string>('');
   const [notify, setNotify] = useState(true);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { pending, error, submit } = useSubmit('Could not open the incident.');
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    setPending(true);
-    setError(null);
-    try {
-      const created = await apiFetch<{ incident: { id: string } }>('/api/v1/incidents', {
-        method: 'POST',
-        body: JSON.stringify({
-          name,
-          body,
-          status,
-          impact,
-          component_ids: componentIds,
-          ...(componentStatus ? { component_status: componentStatus } : {}),
-          deliver_notifications: notify,
-        }),
-      });
-      router.push(`/admin/incidents/${created.incident.id}`);
-      router.refresh();
-    } catch (err) {
-      setError(err instanceof ApiClientError ? (err.fields?.[0]?.message ?? err.message) : 'Could not open the incident.');
-    } finally {
-      setPending(false);
-    }
-  }
+  const onSubmit = submit(async () => {
+    const created = await apiFetch<{ incident: { id: string } }>('/api/v1/incidents', {
+      method: 'POST',
+      body: JSON.stringify({
+        name,
+        body,
+        status,
+        impact,
+        component_ids: componentIds,
+        ...(componentStatus ? { component_status: componentStatus } : {}),
+        deliver_notifications: notify,
+      }),
+    });
+    router.push(`/admin/incidents/${created.incident.id}`);
+    router.refresh();
+  });
 
   return (
-    <form onSubmit={submit} className="stack">
+    <form onSubmit={onSubmit} className="stack">
       <div>
         <label htmlFor="name">Title</label>
         <input id="name" type="text" required maxLength={200} value={name} onChange={(e) => setName(e.target.value)} />

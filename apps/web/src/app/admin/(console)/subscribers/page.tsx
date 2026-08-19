@@ -1,7 +1,7 @@
 import { getPage } from '@/lib/repo/page';
 import { countSubscribers, listSubscribers } from '@/lib/repo/subscribers';
 import { serializeSubscriber } from '@/lib/http/serialize';
-import { formatDate } from '../../../components/IncidentCard';
+import { formatDate } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';

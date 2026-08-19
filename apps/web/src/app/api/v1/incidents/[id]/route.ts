@@ -1,19 +1,16 @@
 import { guard } from '@/lib/http/guard';
 import { ApiError } from '@/lib/http/errors';
-import { handler, json, readJson, type RouteContext } from '@/lib/http/respond';
+import { handler, json, readJson, type IdRouteContext } from '@/lib/http/respond';
 import { deleteIncident, getIncident } from '@/lib/repo/incidents';
 import { getPage } from '@/lib/repo/page';
 import { postIncidentUpdate } from '@/lib/services/incidents';
 import { serializeIncident } from '@/lib/http/serialize';
 import { updateIncidentSchema } from '@/lib/validation';
 
-type IdContext = RouteContext<{ id: string }>;
-
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-
-export const GET = handler(async (request, context: IdContext) => {
+export const GET = handler(async (request, context: IdRouteContext) => {
   const ctx = await guard(request, { scope: 'incidents:read', allowAnonymous: true, mutating: false });
   const { id } = await context.params;
   const page = await getPage();
@@ -27,7 +24,7 @@ export const GET = handler(async (request, context: IdContext) => {
  * the body is required because a status change with no explanation is the thing
  * subscribers complain about most.
  */
-export const PATCH = handler(async (request, context: IdContext) => {
+export const PATCH = handler(async (request, context: IdRouteContext) => {
   const ctx = await guard(request, { scope: 'incidents:write' });
   const { id } = await context.params;
   const body = await readJson(request, updateIncidentSchema);
@@ -66,7 +63,7 @@ export const PATCH = handler(async (request, context: IdContext) => {
  * end an incident; deletion exists for genuine mistakes (a test post, a wrong
  * page) and nothing else.
  */
-export const DELETE = handler(async (request, context: IdContext) => {
+export const DELETE = handler(async (request, context: IdRouteContext) => {
   const ctx = await guard(request, { scope: 'incidents:write' });
   const { id } = await context.params;
   const page = await getPage();

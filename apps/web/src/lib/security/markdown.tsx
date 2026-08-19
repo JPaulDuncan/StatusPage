@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { URL_NOISE_CHARS } from './characters';
 
 /**
  * A deliberately tiny Markdown subset, rendered straight to React elements.
@@ -74,7 +75,7 @@ export function safeHref(href: string): string | null {
   // Strip control characters and whitespace first: a scheme split across a
   // newline ("java" + newline + "script:") is a classic bypass that browsers
   // helpfully normalise back into something executable.
-  const cleaned = href.trim().replace(/[\u0000-\u0020\u007f]/g, '');
+  const cleaned = href.trim().replace(URL_NOISE_CHARS, '');
   if (/^(https?:|mailto:)/i.test(cleaned)) {
     try {
       return new URL(cleaned).toString();

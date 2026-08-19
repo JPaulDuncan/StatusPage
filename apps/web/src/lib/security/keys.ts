@@ -9,12 +9,15 @@ import { env } from '@/lib/env';
  * links and webhook-secret encryption would mean a flaw in any one of them
  * compromises the others; distinct `info` strings make them independent.
  */
+// Note what is absent: CSRF. Those tokens are signed with the per-session
+// `csrf_secret` rather than with a key derived from the master secret, so a
+// token minted for one session cannot validate in another.
 export type KeyPurpose =
   | 'session-token'
   | 'api-key'
   | 'unsubscribe'
   | 'confirmation'
-  | 'csrf'
+  | 'compare'
   | 'ip-pepper'
   | 'secret-encryption';
 
@@ -40,13 +43,20 @@ export function keyedHash(purpose: KeyPurpose, value: string): string {
   return createHmac('sha256', derivedKey(purpose)).update(value, 'utf8').digest('base64url');
 }
 
-/** Length-independent constant-time comparison of two strings. */
+/**
+ * Length-independent constant-time comparison, and the only string-equality
+ * check any secret in this codebase goes through.
+ *
+ * Both sides are HMAC'd to a fixed width first, so unequal lengths cannot
+ * short-circuit: `timingSafeEqual` throws on a length mismatch, and the obvious
+ * workaround -- returning false early when lengths differ -- leaks the length of
+ * the expected value. The key is derived for this purpose alone so that a
+ * comparison can never be confused with a stored digest.
+ */
 export function safeEqual(a: string, b: string): boolean {
-  const ab = Buffer.from(a, 'utf8');
-  const bb = Buffer.from(b, 'utf8');
-  // Hash first so that unequal lengths do not short-circuit and leak length.
-  const ah = createHmac('sha256', derivedKey('csrf')).update(ab).digest();
-  const bh = createHmac('sha256', derivedKey('csrf')).update(bb).digest();
+  const key = derivedKey('compare');
+  const ah = createHmac('sha256', key).update(a, 'utf8').digest();
+  const bh = createHmac('sha256', key).update(b, 'utf8').digest();
   return timingSafeEqual(ah, bh);
 }
 

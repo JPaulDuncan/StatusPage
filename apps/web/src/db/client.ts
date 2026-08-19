@@ -1,5 +1,6 @@
 import { Pool, type PoolClient, type QueryResultRow } from 'pg';
 import { env } from '@/lib/env';
+import { postgresSsl } from './ssl';
 
 /**
  * A single pooled Postgres connection per process.
@@ -15,26 +16,12 @@ declare global {
   var __statuspagePool: Pool | undefined;
 }
 
-function sslConfig() {
-  switch (env().DATABASE_SSL) {
-    case 'require':
-      return { rejectUnauthorized: true };
-    case 'no-verify':
-      // Accepts a self-signed server certificate. Present because managed
-      // Postgres providers still ship them; it disables MITM protection, so it
-      // is opt-in and never the default.
-      return { rejectUnauthorized: false };
-    default:
-      return undefined;
-  }
-}
-
 export function pool(): Pool {
   if (!globalThis.__statuspagePool) {
     const p = new Pool({
       connectionString: env().DATABASE_URL,
       max: env().DATABASE_POOL_MAX,
-      ssl: sslConfig(),
+      ssl: postgresSsl(env().DATABASE_SSL),
       // A hung connection should surface as a 503, not as a request that never
       // returns and holds a serverless invocation open until the platform kills it.
       connectionTimeoutMillis: 5_000,

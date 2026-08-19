@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { buildSummary } from '@/lib/services/summary';
 import { pendingDeliveryCount } from '@/lib/notify/dispatch';
 import { ComponentStatusControls } from './components/ComponentStatusControls';
-import { formatDate } from '../../components/IncidentCard';
+import { IncidentTable } from './IncidentTable';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -26,32 +26,7 @@ export default async function AdminDashboard() {
             New incident
           </Link>
         </header>
-        {summary.activeIncidents.length === 0 ? (
-          <div className="body muted">Nothing open. Good.</div>
-        ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>Incident</th>
-                <th>Status</th>
-                <th>Impact</th>
-                <th>Started</th>
-              </tr>
-            </thead>
-            <tbody>
-              {summary.activeIncidents.map((incident) => (
-                <tr key={incident.id}>
-                  <td>
-                    <Link href={`/admin/incidents/${incident.id}`}>{incident.name}</Link>
-                  </td>
-                  <td>{incident.status}</td>
-                  <td>{incident.impact}</td>
-                  <td className="small muted">{formatDate(incident.started_at)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        <IncidentTable rows={summary.activeIncidents} empty="Nothing open. Good." />
       </section>
 
       <section className="card">

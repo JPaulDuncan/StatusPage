@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { COMPONENT_STATUSES, IMPACTS, INCIDENT_STATUSES, MAINTENANCE_STATUSES } from './domain/status';
 import { looksLikeId } from './ids';
 import { SCOPES } from './auth/scopes';
+import { stripUnsafeCharacters } from './security/characters';
 
 /**
  * Every request body and query string in the API is parsed by one of these
@@ -11,20 +12,13 @@ import { SCOPES } from './auth/scopes';
  */
 
 /**
- * Text normalisation applied to every free-text field.
- *
- * Strips C0/C1 control characters (tab and newline survive) and Unicode
- * bidirectional overrides. Bidi marks matter specifically: they let an incident
- * title render as something different from what is stored, which is a neat way
- * to make a status page say the opposite of what an operator approved.
+ * Text normalisation applied to every free-text field. The character classes
+ * themselves live in `security/characters.ts`, shared with the URL sanitiser.
  */
-const CONTROL_CHARS = new RegExp('[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f-\\u009f]', 'g');
-const BIDI_CHARS = new RegExp('[\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]', 'g');
-
 export const safeText = (max: number, min = 1) =>
   z
     .string()
-    .transform((s) => s.normalize('NFC').replace(CONTROL_CHARS, '').replace(BIDI_CHARS, '').trim())
+    .transform((s) => stripUnsafeCharacters(s).trim())
     .pipe(z.string().min(min).max(max));
 
 export const idSchema = (prefix?: Parameters<typeof looksLikeId>[1]) =>

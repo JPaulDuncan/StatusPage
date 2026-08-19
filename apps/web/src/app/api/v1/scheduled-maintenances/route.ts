@@ -1,8 +1,7 @@
 import { guard } from '@/lib/http/guard';
 import { handler, json, parseQuery, readJson } from '@/lib/http/respond';
-import { listIncidents } from '@/lib/repo/incidents';
 import { getPage } from '@/lib/repo/page';
-import { openIncident } from '@/lib/services/incidents';
+import { listIncidentsPage, openIncident } from '@/lib/services/incidents';
 import { serializeIncident } from '@/lib/http/serialize';
 import { createMaintenanceSchema, incidentQuerySchema } from '@/lib/validation';
 
@@ -14,20 +13,14 @@ export const GET = handler(async (request) => {
   const q = parseQuery(request, incidentQuerySchema);
   const page = await getPage();
 
-  const { items, total } = await listIncidents({
+  const { items, pagination } = await listIncidentsPage({
     pageId: page.id,
     kind: 'maintenance',
-    status: q.status,
-    unresolved: q.unresolved,
-    page: q.page,
-    perPage: q.per_page,
-    includeHidden: ctx.principal.type !== 'anonymous',
+    query: q,
+    principal: ctx.principal,
   });
 
-  return json({
-    scheduled_maintenances: items.map(serializeIncident),
-    pagination: { page: q.page, per_page: q.per_page, total },
-  });
+  return json({ scheduled_maintenances: items, pagination });
 });
 
 export const POST = handler(async (request) => {

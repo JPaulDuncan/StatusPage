@@ -1,5 +1,5 @@
 import { query } from '@/db/client';
-import { formatDate } from '../../../components/IncidentCard';
+import { formatDate } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';

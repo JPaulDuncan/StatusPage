@@ -1,15 +1,13 @@
 import { z } from 'zod';
 import { guard } from '@/lib/http/guard';
 import { ApiError } from '@/lib/http/errors';
-import { handler, json, readJson, type RouteContext } from '@/lib/http/respond';
+import { handler, json, readJson, type IdRouteContext } from '@/lib/http/respond';
 import { getIncident } from '@/lib/repo/incidents';
 import { getPage } from '@/lib/repo/page';
 import { postIncidentUpdate } from '@/lib/services/incidents';
 import { serializeIncident } from '@/lib/http/serialize';
 import { componentStatusSchema, impactSchema, incidentStatusSchema, safeText } from '@/lib/validation';
 import { idSchema } from '@/lib/validation';
-
-type IdContext = RouteContext<{ id: string }>;
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -26,7 +24,7 @@ const postUpdateSchema = z
   })
   .strict();
 
-export const GET = handler(async (request, context: IdContext) => {
+export const GET = handler(async (request, context: IdRouteContext) => {
   const ctx = await guard(request, { scope: 'incidents:read', allowAnonymous: true, mutating: false });
   const { id } = await context.params;
   const page = await getPage();
@@ -35,7 +33,7 @@ export const GET = handler(async (request, context: IdContext) => {
   return json({ incident_updates: serializeIncident(incident).incident_updates });
 });
 
-export const POST = handler(async (request, context: IdContext) => {
+export const POST = handler(async (request, context: IdRouteContext) => {
   const ctx = await guard(request, { scope: 'incidents:write' });
   const { id } = await context.params;
   const body = await readJson(request, postUpdateSchema);

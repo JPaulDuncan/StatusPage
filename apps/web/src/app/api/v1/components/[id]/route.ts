@@ -1,25 +1,22 @@
 import { guard } from '@/lib/http/guard';
 import { ApiError } from '@/lib/http/errors';
-import { handler, json, readJson, type RouteContext } from '@/lib/http/respond';
+import { handler, json, readJson, type IdRouteContext } from '@/lib/http/respond';
 import { deleteComponent, getComponent, updateComponent } from '@/lib/repo/components';
 import { getPage } from '@/lib/repo/page';
 import { serializeComponent } from '@/lib/http/serialize';
 import { updateComponentSchema } from '@/lib/validation';
 import { looksLikeId } from '@/lib/ids';
 
-type IdContext = RouteContext<{ id: string }>;
-
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-
-async function componentId(context: IdContext): Promise<string> {
+async function componentId(context: IdRouteContext): Promise<string> {
   const { id } = await context.params;
   if (!looksLikeId(id, 'cmp')) throw ApiError.notFound('No such component.');
   return id;
 }
 
-export const GET = handler(async (request, context: IdContext) => {
+export const GET = handler(async (request, context: IdRouteContext) => {
   await guard(request, { scope: 'components:read', allowAnonymous: true, mutating: false });
   const id = await componentId(context);
   const page = await getPage();
@@ -28,7 +25,7 @@ export const GET = handler(async (request, context: IdContext) => {
   return json({ component: serializeComponent(component) });
 });
 
-export const PATCH = handler(async (request, context: IdContext) => {
+export const PATCH = handler(async (request, context: IdRouteContext) => {
   const ctx = await guard(request, { scope: 'components:write' });
   const id = await componentId(context);
   const body = await readJson(request, updateComponentSchema);
@@ -60,7 +57,7 @@ export const PATCH = handler(async (request, context: IdContext) => {
   return json({ component: serializeComponent(component) });
 });
 
-export const DELETE = handler(async (request, context: IdContext) => {
+export const DELETE = handler(async (request, context: IdRouteContext) => {
   const ctx = await guard(request, { scope: 'components:write' });
   const id = await componentId(context);
   const page = await getPage();

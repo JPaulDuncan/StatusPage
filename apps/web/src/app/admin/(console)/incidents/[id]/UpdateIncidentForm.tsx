@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiFetch, ApiClientError } from '../../../client';
+import { apiFetch } from '@/app/api-client';
+import { useSubmit } from '@/app/hooks/useSubmit';
 import { IMPACTS, INCIDENT_STATUSES, MAINTENANCE_STATUSES } from '@/lib/domain/status';
 
 export function UpdateIncidentForm({
@@ -22,8 +23,9 @@ export function UpdateIncidentForm({
   const [body, setBody] = useState('');
   const [notify, setNotify] = useState(true);
   const [reopen, setReopen] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // A 409 here is the lifecycle guard refusing to move an incident backwards;
+  // the hook surfaces the server's wording, which names the box to tick.
+  const { pending, error, submit } = useSubmit('Update failed.');
 
   const statuses = kind === 'incident' ? INCIDENT_STATUSES : MAINTENANCE_STATUSES;
   const path =
@@ -31,36 +33,24 @@ export function UpdateIncidentForm({
       ? `/api/v1/incidents/${encodeURIComponent(incidentId)}`
       : `/api/v1/scheduled-maintenances/${encodeURIComponent(incidentId)}`;
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    setPending(true);
-    setError(null);
-    try {
-      await apiFetch(path, {
-        method: 'PATCH',
-        body: JSON.stringify({
-          status,
-          body,
-          ...(kind === 'incident' ? { impact } : {}),
-          deliver_notifications: notify,
-          reopen,
-        }),
-      });
-      setBody('');
-      setReopen(false);
-      router.refresh();
-    } catch (err) {
-      // A 409 here is the lifecycle guard refusing to move an incident
-      // backwards; surfacing the server's wording tells the operator exactly
-      // which box to tick.
-      setError(err instanceof ApiClientError ? (err.fields?.[0]?.message ?? err.message) : 'Update failed.');
-    } finally {
-      setPending(false);
-    }
-  }
+  const onSubmit = submit(async () => {
+    await apiFetch(path, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        status,
+        body,
+        ...(kind === 'incident' ? { impact } : {}),
+        deliver_notifications: notify,
+        reopen,
+      }),
+    });
+    setBody('');
+    setReopen(false);
+    router.refresh();
+  });
 
   return (
-    <form onSubmit={submit} className="stack">
+    <form onSubmit={onSubmit} className="stack">
       <div className="row">
         <div style={{ flex: 1 }}>
           <label htmlFor="status">Status</label>

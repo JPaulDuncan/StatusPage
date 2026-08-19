@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiFetch, ApiClientError } from '../../client';
+import { apiFetch } from '@/app/api-client';
+import { useSubmit } from '@/app/hooks/useSubmit';
 
 interface ScopeOption {
   scope: string;
@@ -22,41 +23,31 @@ export function KeyManager({ availableScopes }: { availableScopes: ScopeOption[]
   const [name, setName] = useState('');
   const [scopes, setScopes] = useState<string[]>([]);
   const [expiresInDays, setExpiresInDays] = useState('90');
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const { pending, error, submit } = useSubmit('Could not issue the key.');
 
   function toggle(scope: string) {
     setScopes((prev) => (prev.includes(scope) ? prev.filter((s) => s !== scope) : [...prev, scope]));
   }
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    setPending(true);
-    setError(null);
+  const onSubmit = submit(async () => {
     setToken(null);
-    try {
-      const result = await apiFetch<{ token: string }>('/api/v1/keys', {
-        method: 'POST',
-        body: JSON.stringify({
-          name,
-          scopes,
-          ...(expiresInDays ? { expires_in_days: Number(expiresInDays) } : {}),
-        }),
-      });
-      setToken(result.token);
-      setName('');
-      setScopes([]);
-      router.refresh();
-    } catch (err) {
-      setError(err instanceof ApiClientError ? (err.fields?.[0]?.message ?? err.message) : 'Could not issue the key.');
-    } finally {
-      setPending(false);
-    }
-  }
+    const result = await apiFetch<{ token: string }>('/api/v1/keys', {
+      method: 'POST',
+      body: JSON.stringify({
+        name,
+        scopes,
+        ...(expiresInDays ? { expires_in_days: Number(expiresInDays) } : {}),
+      }),
+    });
+    setToken(result.token);
+    setName('');
+    setScopes([]);
+    router.refresh();
+  });
 
   return (
-    <form onSubmit={submit} className="stack">
+    <form onSubmit={onSubmit} className="stack">
       <div>
         <label htmlFor="key-name">Name</label>
         <input

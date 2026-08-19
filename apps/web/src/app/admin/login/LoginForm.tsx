@@ -2,48 +2,32 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { clearCsrfCache } from '../client';
+import { apiFetch, clearCsrfCache } from '@/app/api-client';
+import { useSubmit } from '@/app/hooks/useSubmit';
 
 export function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // The server returns one generic message for every credential failure, and
+  // the hook surfaces it verbatim, so the UI never invents a more specific one.
+  const { pending, error, submit } = useSubmit('Could not reach the server.');
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    setPending(true);
-    setError(null);
-
-    try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({ email, password }),
-      });
-      const payload = (await response.json()) as { error?: { message?: string } };
-
-      if (!response.ok) {
-        // The server returns one generic message for every credential failure;
-        // showing it verbatim keeps the UI from inventing a more specific one.
-        setError(payload.error?.message ?? 'Sign-in failed.');
-        return;
-      }
-
-      clearCsrfCache();
-      router.push('/admin');
-      router.refresh();
-    } catch {
-      setError('Could not reach the server.');
-    } finally {
-      setPending(false);
-    }
-  }
+  const onSubmit = submit(async () => {
+    // `anonymous`: there is no session yet, so there is no CSRF token to send.
+    // The login route enforces the origin check instead.
+    await apiFetch('/api/auth/login', {
+      method: 'POST',
+      anonymous: true,
+      body: JSON.stringify({ email, password }),
+    });
+    clearCsrfCache();
+    router.push('/admin');
+    router.refresh();
+  });
 
   return (
-    <form onSubmit={submit} className="stack">
+    <form onSubmit={onSubmit} className="stack">
       <div>
         <label htmlFor="email">Email</label>
         <input

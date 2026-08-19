@@ -1,7 +1,8 @@
-import { timingSafeEqual } from 'node:crypto';
 import { recordAudit } from '@/lib/audit';
 import { env } from '@/lib/env';
+import { bearerToken } from '@/lib/http/authorization';
 import { ApiError } from '@/lib/http/errors';
+import { safeEqual } from '@/lib/security/keys';
 import { pruneRateLimitCounters } from '@/lib/security/ratelimit';
 import { dispatchPending, pendingDeliveryCount } from './dispatch';
 
@@ -28,8 +29,8 @@ export async function assertJobAuthorized(request: Request): Promise<void> {
   // deployment runs jobs over HTTP at all.
   if (!expected) throw ApiError.notFound('Job endpoint is not enabled.');
 
-  const presented = request.headers.get('x-job-token') ?? bearer(request);
-  if (!presented || !constantTimeEqual(presented, expected)) {
+  const presented = request.headers.get('x-job-token') ?? bearerToken(request);
+  if (!presented || !safeEqual(presented, expected)) {
     await recordAudit({ actorType: 'system', action: 'job.denied', outcome: 'denied' });
     throw ApiError.notFound('Job endpoint is not enabled.');
   }
@@ -43,17 +44,4 @@ export async function runScheduledJobs(): Promise<JobSummary> {
   const summary: JobSummary = { ...dispatch, pruned_rate_limit_rows: pruned, still_pending: pending };
   await recordAudit({ actorType: 'system', action: 'job.dispatch', metadata: { ...summary } });
   return summary;
-}
-
-function bearer(request: Request): string | null {
-  const header = request.headers.get('authorization');
-  const match = header ? /^Bearer\s+(\S+)$/i.exec(header.trim()) : null;
-  return match?.[1] ?? null;
-}
-
-function constantTimeEqual(a: string, b: string): boolean {
-  const ab = Buffer.from(a, 'utf8');
-  const bb = Buffer.from(b, 'utf8');
-  if (ab.length !== bb.length) return false;
-  return timingSafeEqual(ab, bb);
 }

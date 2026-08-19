@@ -1,40 +1,15 @@
-import { guard } from '@/lib/http/guard';
 import { ApiError } from '@/lib/http/errors';
+import { requireKeyAdmin } from '@/lib/http/admin-session';
 import { handler, json, readJson } from '@/lib/http/respond';
 import { issueApiKey, listApiKeys } from '@/lib/auth/apikey';
 import { clampToRole, type Role } from '@/lib/auth/scopes';
-import { currentUser } from '@/lib/auth/session';
 import { createApiKeySchema } from '@/lib/validation';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-/**
- * Key management is session-only.
- *
- * An API key must not be able to mint another API key: that turns any leaked
- * key into a permanent foothold that survives revoking the original, and it
- * defeats scope limits by letting a narrow key bootstrap a wider one. Minting
- * requires a logged-in human.
- */
-async function requireSessionAdmin(request: Request) {
-  const ctx = await guard(request, { mutating: request.method !== 'GET' });
-  // 401 when there is no credential at all, 403 when there is one but it is the
-  // wrong kind: "authenticate" and "you may not do this" are different answers
-  // and conflating them sends callers down the wrong path.
-  if (ctx.principal.type === 'anonymous') throw ApiError.unauthorized();
-  if (ctx.principal.type !== 'user') {
-    throw ApiError.forbidden('API keys can only be managed from an authenticated admin session.');
-  }
-  const user = await currentUser();
-  if (!user || (user.role !== 'owner' && user.role !== 'admin')) {
-    throw ApiError.forbidden('Only owners and admins can manage API keys.');
-  }
-  return { ctx, user };
-}
-
 export const GET = handler(async (request) => {
-  const { ctx } = await requireSessionAdmin(request);
+  const { ctx } = await requireKeyAdmin(request, 'listed');
   const keys = await listApiKeys();
   await ctx.audit({ action: 'apikey.list' });
 
@@ -56,7 +31,7 @@ export const GET = handler(async (request) => {
 });
 
 export const POST = handler(async (request) => {
-  const { ctx, user } = await requireSessionAdmin(request);
+  const { ctx, user } = await requireKeyAdmin(request, 'issued');
   const body = await readJson(request, createApiKeySchema);
 
   const granted = clampToRole(body.scopes, user.role as Role);

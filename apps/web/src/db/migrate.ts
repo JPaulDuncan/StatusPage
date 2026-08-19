@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
 import { Client } from 'pg';
 import { hashPassword } from '../lib/auth/password.js';
+import { postgresSsl } from './ssl.js';
 
 /**
  * Migration runner, and the container's first-run bootstrap.
@@ -19,17 +20,6 @@ import { hashPassword } from '../lib/auth/password.js';
  * image without dragging the application in behind it.
  */
 const LOCK_ID = 4_242_424_242;
-
-function sslConfig() {
-  switch (process.env.DATABASE_SSL) {
-    case 'require':
-      return { rejectUnauthorized: true };
-    case 'no-verify':
-      return { rejectUnauthorized: false };
-    default:
-      return undefined;
-  }
-}
 
 function migrationsDir(): string {
   // Overridable because the compiled script and the .sql files sit in different
@@ -104,7 +94,7 @@ async function main(): Promise<void> {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error('DATABASE_URL is required');
 
-  const client = new Client({ connectionString, ssl: sslConfig() });
+  const client = new Client({ connectionString, ssl: postgresSsl(process.env.DATABASE_SSL) });
   await client.connect();
 
   try {

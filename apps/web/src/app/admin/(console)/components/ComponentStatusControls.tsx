@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiFetch, ApiClientError } from '../../client';
+import { apiFetch } from '@/app/api-client';
+import { describeError } from '@/app/errors';
 import { COMPONENT_STATUSES, COMPONENT_STATUS_LABELS, type ComponentStatus } from '@/lib/domain/status';
 
 interface Row {
@@ -33,7 +34,7 @@ export function ComponentStatusControls({ components }: { components: Row[] }) {
       });
       router.refresh();
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Update failed.');
+      setError(describeError(err, 'Update failed.'));
     } finally {
       setBusy(null);
     }

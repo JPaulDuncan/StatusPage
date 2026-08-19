@@ -6,6 +6,7 @@ import { env } from '@/lib/env';
 import { clientIp, ipAllowed } from '@/lib/security/ip';
 import { isSameOriginRequest, verifyCsrfToken } from '@/lib/security/csrf';
 import { rateLimit, RATE_LIMITS, type RateLimitRule } from '@/lib/security/ratelimit';
+import { bearerToken, hasAuthorizationHeader } from './authorization';
 import { ApiError } from './errors';
 
 /**
@@ -132,14 +133,13 @@ export async function guard(request: Request, options: GuardOptions = {}): Promi
 }
 
 async function authenticate(request: Request): Promise<Principal> {
-  const authorization = request.headers.get('authorization');
-  if (authorization) {
-    const match = /^Bearer\s+(\S+)$/i.exec(authorization.trim());
+  if (hasAuthorizationHeader(request)) {
     // A malformed or unknown Authorization header is an explicit failure rather
     // than a silent downgrade to anonymous: falling through would let a caller
     // with a revoked key believe it still has read access.
-    if (!match?.[1]) throw ApiError.unauthorized('Malformed Authorization header.');
-    const key = await verifyApiKey(match[1]);
+    const token = bearerToken(request);
+    if (!token) throw ApiError.unauthorized('Malformed Authorization header.');
+    const key = await verifyApiKey(token);
     if (!key) throw ApiError.unauthorized('The API key is invalid, expired or revoked.');
     return { type: 'api_key', id: key.id, label: key.name, scopes: new Set(key.scopes) };
   }

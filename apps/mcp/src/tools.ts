@@ -41,6 +41,29 @@ const CONFIRM = z
   .boolean()
   .describe('Must be true. Set only after the change has been agreed with a human operator.');
 
+/**
+ * Tool annotations, as three named shapes rather than eleven object literals.
+ *
+ * `openWorldHint` is true throughout: every tool talks to a remote status page
+ * whose contents change under us. `destructiveHint` is false throughout because
+ * nothing here destroys data -- the tools that would (deleting an incident or a
+ * component) are not exposed at all.
+ */
+const READS = { readOnlyHint: true, openWorldHint: true } as const;
+const WRITES = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true } as const;
+/** For writes that converge on a fixed end state: setting a status, resolving. */
+const WRITES_IDEMPOTENT = { ...WRITES, idempotentHint: true } as const;
+
+/** Names appear in incident titles and component names; cap them consistently. */
+const NAME_LIMIT = 200;
+
+/** Both listing tools page the same way; keep the convention in one place. */
+function listQuery(limit: number, unresolvedOnly: boolean): string {
+  const query = new URLSearchParams({ page: '1', per_page: String(limit) });
+  if (unresolvedOnly) query.set('unresolved', 'true');
+  return query.toString();
+}
+
 export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   const registered: string[] = [];
   const can = (scope: string) => ctx.scopes.has(scope);
@@ -55,16 +78,16 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           'Current overall status of the page: the headline indicator, every component and its status, ' +
           'open incidents, and maintenance windows that are active or upcoming. Start here.',
         inputSchema: {},
-        annotations: { readOnlyHint: true, openWorldHint: true },
+        annotations: READS,
       },
       async () => {
         const summary = await ctx.client.get<SummaryDto>('/api/v1/summary');
         const lines = [
-          `Page: ${sanitizeText(summary.page.name, 200)}`,
+          `Page: ${sanitizeText(summary.page.name, NAME_LIMIT)}`,
           `Overall: ${summary.status.indicator} - ${summary.status.description}`,
           '',
           'Components:',
-          ...summary.components.map((c) => `  - ${sanitizeText(c.name, 200)}: ${c.status}`),
+          ...summary.components.map((c) => `  - ${sanitizeText(c.name, NAME_LIMIT)}: ${c.status}`),
         ];
 
         if (summary.incidents.length > 0) {
@@ -92,12 +115,12 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         title: 'List components',
         description: 'Every component on the status page with its id and current status. Ids are needed by the write tools.',
         inputSchema: {},
-        annotations: { readOnlyHint: true, openWorldHint: true },
+        annotations: READS,
       },
       async () => {
         const { components } = await ctx.client.get<{ components: ComponentDto[] }>('/api/v1/components');
         const lines = components.map(
-          (c) => `${c.id}  ${c.status.padEnd(21)} ${sanitizeText(c.name, 200)}${c.description ? ` -- ${sanitizeText(c.description, 300)}` : ''}`,
+          (c) => `${c.id}  ${c.status.padEnd(21)} ${sanitizeText(c.name, NAME_LIMIT)}${c.description ? ` -- ${sanitizeText(c.description, 300)}` : ''}`,
         );
         return textResult(lines.length > 0 ? lines.join('\n') : 'No components are configured.', true);
       },
@@ -115,7 +138,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           component_id: z.string().describe('Component id, e.g. cmp_4k7q2m9x...'),
           days: z.number().int().min(1).max(365).default(90).describe('Window length in days.'),
         },
-        annotations: { readOnlyHint: true, openWorldHint: true },
+        annotations: READS,
       },
       async ({ component_id, days }) => {
         const result = await ctx.client.get<{
@@ -147,12 +170,12 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           unresolved: z.boolean().default(false).describe('Only incidents that have not been resolved.'),
           limit: z.number().int().min(1).max(50).default(10).describe('How many to return.'),
         },
-        annotations: { readOnlyHint: true, openWorldHint: true },
+        annotations: READS,
       },
       async ({ unresolved, limit }) => {
-        const query = new URLSearchParams({ per_page: String(limit), page: '1' });
-        if (unresolved) query.set('unresolved', 'true');
-        const { incidents } = await ctx.client.get<{ incidents: IncidentDto[] }>(`/api/v1/incidents?${query}`);
+        const { incidents } = await ctx.client.get<{ incidents: IncidentDto[] }>(
+          `/api/v1/incidents?${listQuery(limit, unresolved)}`,
+        );
         if (incidents.length === 0) return textResult('No incidents match.', false);
         return textResult(incidents.map((i) => renderIncident(i)).join('\n\n'), true);
       },
@@ -165,7 +188,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         title: 'Get incident',
         description: 'One incident with its full update timeline.',
         inputSchema: { incident_id: z.string().describe('Incident id or shortlink.') },
-        annotations: { readOnlyHint: true, openWorldHint: true },
+        annotations: READS,
       },
       async ({ incident_id }) => {
         const { incident } = await ctx.client.get<{ incident: IncidentDto }>(
@@ -187,13 +210,11 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           upcoming_only: z.boolean().default(false).describe('Only windows that have not completed.'),
           limit: z.number().int().min(1).max(50).default(10),
         },
-        annotations: { readOnlyHint: true, openWorldHint: true },
+        annotations: READS,
       },
       async ({ upcoming_only, limit }) => {
-        const query = new URLSearchParams({ per_page: String(limit), page: '1' });
-        if (upcoming_only) query.set('unresolved', 'true');
         const { scheduled_maintenances } = await ctx.client.get<{ scheduled_maintenances: IncidentDto[] }>(
-          `/api/v1/scheduled-maintenances?${query}`,
+          `/api/v1/scheduled-maintenances?${listQuery(limit, upcoming_only)}`,
         );
         if (scheduled_maintenances.length === 0) return textResult('No maintenance windows match.', false);
         return textResult(scheduled_maintenances.map((m) => renderIncident(m)).join('\n\n'), true);
@@ -217,7 +238,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
             .describe('New status.'),
           confirm: CONFIRM,
         },
-        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+        annotations: WRITES_IDEMPOTENT,
       },
       async ({ component_id, status, confirm }) => {
         if (!confirm) return refusal('set_component_status');
@@ -225,7 +246,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           `/api/v1/components/${encodeURIComponent(component_id)}`,
           { status },
         );
-        return textResult(`Component "${sanitizeText(component.name, 200)}" is now ${component.status}.`, false);
+        return textResult(`Component "${sanitizeText(component.name, NAME_LIMIT)}" is now ${component.status}.`, false);
       },
     );
     registered.push('set_component_status');
@@ -252,14 +273,14 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           deliver_notifications: z.boolean().default(true).describe('Set false for a correction or a test.'),
           confirm: CONFIRM,
         },
-        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+        annotations: WRITES,
       },
       async (args) => {
         if (!args.confirm) return refusal('create_incident');
         const { confirm: _confirm, ...payload } = args;
         const { incident } = await ctx.client.post<{ incident: IncidentDto }>('/api/v1/incidents', payload);
         return textResult(
-          `Published incident ${incident.id} ("${sanitizeText(incident.name, 200)}") with status ${incident.status} and impact ${incident.impact}.`,
+          `Published incident ${incident.id} ("${sanitizeText(incident.name, NAME_LIMIT)}") with status ${incident.status} and impact ${incident.impact}.`,
           false,
         );
       },
@@ -281,7 +302,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           deliver_notifications: z.boolean().default(true),
           confirm: CONFIRM,
         },
-        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+        annotations: WRITES,
       },
       async (args) => {
         if (!args.confirm) return refusal('post_incident_update');
@@ -308,7 +329,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           deliver_notifications: z.boolean().default(true),
           confirm: CONFIRM,
         },
-        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+        annotations: WRITES_IDEMPOTENT,
       },
       async ({ incident_id, body, deliver_notifications, confirm }) => {
         if (!confirm) return refusal('resolve_incident');
@@ -337,7 +358,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           deliver_notifications: z.boolean().default(true),
           confirm: CONFIRM,
         },
-        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+        annotations: WRITES,
       },
       async (args) => {
         if (!args.confirm) return refusal('schedule_maintenance');
@@ -346,7 +367,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           '/api/v1/scheduled-maintenances',
           payload,
         );
-        return textResult(`Scheduled maintenance ${scheduled_maintenance.id} ("${sanitizeText(args.name, 200)}").`, false);
+        return textResult(`Scheduled maintenance ${scheduled_maintenance.id} ("${sanitizeText(args.name, NAME_LIMIT)}").`, false);
       },
     );
     registered.push('schedule_maintenance');

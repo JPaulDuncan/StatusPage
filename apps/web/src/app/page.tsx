@@ -4,7 +4,8 @@ import { componentUptime } from '@/lib/repo/components';
 import { overallUptime, type DayUptime } from '@/lib/domain/uptime';
 import { StatusPill } from './components/StatusPill';
 import { UptimeBar } from './components/UptimeBar';
-import { IncidentCard, formatDate } from './components/IncidentCard';
+import { IncidentCard } from './components/IncidentCard';
+import { formatDate } from '@/lib/format';
 
 // Rendered per request. A status page that serves a cached "all systems
 // operational" during an outage is worse than one that is a little slower.
