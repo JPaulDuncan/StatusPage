@@ -1,0 +1,297 @@
+/*
+ * "Calm" - the status page as reassurance infrastructure.
+ *
+ * The person loading this is usually worried. Something is not working and they
+ * want to know, in about two seconds, whether it is them or us -- and then what
+ * it means for them. Every decision here serves that: one enormous sentence at
+ * the top in plain English, generous space so nothing competes with it, and a
+ * palette that reports bad news without shouting.
+ *
+ * Named after calm technology, which is exactly the job: inform without
+ * demanding attention, and stay out of the way when there is nothing to say.
+ *
+ * No web fonts and no images -- a status page has to render when the CDN it
+ * would have loaded them from is part of the incident.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --paper:   #fbfaf8;
+  --card:    #ffffff;
+  --ink:     #1c1a17;
+  --ink-mid: #5f5a53;
+  --ink-soft:#8e887f;
+  --rule:    #e9e5df;
+
+  --ok:      #4f7d5c;
+  --ok-wash: #eef3ee;
+  --warn:    #a07d2c;
+  --warn-wash:#f8f2e4;
+  --partial: #b8622f;
+  --partial-wash:#fbeee5;
+  --down:    #a8443c;
+  --down-wash:#faeceb;
+  --maint:   #4a6785;
+  --maint-wash:#edf1f6;
+
+  --serif: Georgia, "Iowan Old Style", "Times New Roman", Times, serif;
+  --sans:  -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  --lift: 0 1px 2px rgba(28, 26, 23, 0.04), 0 8px 24px -12px rgba(28, 26, 23, 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:   #16151a;
+    --card:    #1e1d23;
+    --ink:     #eceaf0;
+    --ink-mid: #a8a3b0;
+    --ink-soft:#7b7686;
+    --rule:    #2c2a33;
+
+    --ok:      #7fbf92;  --ok-wash:      #1c2820;
+    --warn:    #d9b25f;  --warn-wash:    #2a2419;
+    --partial: #e08f5c;  --partial-wash: #2c211a;
+    --down:    #e07b73;  --down-wash:    #2b1c1c;
+    --maint:   #86aad6;  --maint-wash:   #1b222c;
+
+    --lift: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--ink); }
+.page { max-width: 720px; margin: 0 auto; padding: 0 24px 96px; }
+
+/* ------------------------------------------------------------------ header */
+
+.masthead {
+  display: flex; align-items: center; gap: 16px;
+  padding: 28px 0 0;
+}
+.masthead .mark {
+  font-family: var(--serif); font-size: 19px; font-weight: 600; letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.masthead nav { margin-left: auto; display: flex; gap: 22px; font-size: 14.5px; }
+.masthead nav a { color: var(--ink-mid); text-decoration: none; }
+.masthead nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ------------------------------------------------------------------ beacon */
+
+/*
+ * The single most important element on the page. Everything else is detail;
+ * this is the answer.
+ *
+ * The rings are sonar, not decoration: when everything is fine they drift
+ * outward slowly and calmly, and during an incident they tighten and quicken.
+ * The motion carries the same information as the colour and the words, which is
+ * the point -- three independent channels, so nobody is relying on the one they
+ * cannot perceive.
+ */
+.verdict { padding: 56px 0 44px; text-align: center; }
+
+.beacon { position: relative; width: 76px; height: 76px; margin: 0 auto 30px; }
+.beacon .core {
+  position: absolute; inset: 27px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.beacon .ring {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--ok);
+  opacity: 0;
+  animation: sonar 3.6s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+.beacon .ring:nth-child(2) { animation-delay: 1.2s; }
+.beacon .ring:nth-child(3) { animation-delay: 2.4s; }
+@keyframes sonar {
+  0%   { transform: scale(0.34); opacity: 0; }
+  18%  { opacity: 0.55; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+[data-mood="warn"]    .beacon .core, [data-mood="warn"]    .beacon .ring { background-color: var(--warn);    border-color: var(--warn); }
+[data-mood="partial"] .beacon .core, [data-mood="partial"] .beacon .ring { background-color: var(--partial); border-color: var(--partial); }
+[data-mood="down"]    .beacon .core, [data-mood="down"]    .beacon .ring { background-color: var(--down);    border-color: var(--down); }
+[data-mood="maint"]   .beacon .core, [data-mood="maint"]   .beacon .ring { background-color: var(--maint);   border-color: var(--maint); }
+
+/* Trouble makes the sweep quicker and tighter. Urgency you feel before you read. */
+[data-mood="partial"] .beacon .ring,
+[data-mood="down"]    .beacon .ring { animation-duration: 1.9s; }
+[data-mood="partial"] .beacon .ring:nth-child(2),
+[data-mood="down"]    .beacon .ring:nth-child(2) { animation-delay: 0.63s; }
+[data-mood="partial"] .beacon .ring:nth-child(3),
+[data-mood="down"]    .beacon .ring:nth-child(3) { animation-delay: 1.26s; }
+
+.verdict h1 {
+  font-family: var(--serif);
+  font-size: clamp(30px, 6vw, 44px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  margin: 0 auto;
+  max-width: 15ch;
+}
+.verdict .since { margin: 16px 0 0; color: var(--ink-soft); font-size: 14.5px; }
+
+/* -------------------------------------------------------------------- card */
+
+.note {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow: var(--lift);
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+.note > header {
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-soft);
+  display: flex; justify-content: space-between; gap: 12px; align-items: baseline;
+}
+.note .inner { padding: 22px; }
+
+.note.alarm { border-color: color-mix(in srgb, var(--down) 40%, var(--rule)); }
+.note.alarm > header { background: var(--down-wash); color: var(--down); }
+
+/* --------------------------------------------------------------- the thing */
+
+/*
+ * The line the whole design exists for. An outage page that explains the cause
+ * but not the consequence leaves the reader to work out whether they can carry
+ * on working, and they will usually guess wrong.
+ */
+.means {
+  background: var(--down-wash);
+  border-left: 3px solid var(--down);
+  border-radius: 0 8px 8px 0;
+  padding: 15px 18px;
+  margin: 0 0 20px;
+}
+.means b { display: block; font-size: 12.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--down); margin-bottom: 5px; }
+.means p { margin: 0; font-size: 15.5px; }
+
+/* -------------------------------------------------------------- components */
+
+.svc { display: flex; align-items: center; gap: 14px; padding: 15px 22px; border-bottom: 1px solid var(--rule); }
+.svc:last-child { border-bottom: none; }
+.svc .what { min-width: 0; }
+.svc .what b { display: block; font-weight: 500; }
+.svc .what span { display: block; color: var(--ink-soft); font-size: 13.5px; }
+.svc .verdict-chip { margin-left: auto; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+
+/* Status reaches the reader three ways: a shape, a word, and a colour. Colour
+ * alone fails about one man in twelve, and "is that amber or red?" is a
+ * terrible question to be asking during an outage. */
+.pip { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; }
+.chip {
+  font-size: 13px; font-weight: 500; padding: 3px 10px; border-radius: 999px;
+  background: var(--ok-wash); color: var(--ok);
+}
+[data-s="warn"]    .pip { background: var(--warn); }    [data-s="warn"]    .chip { background: var(--warn-wash);    color: var(--warn); }
+[data-s="partial"] .pip { background: var(--partial); } [data-s="partial"] .chip { background: var(--partial-wash); color: var(--partial); }
+[data-s="down"]    .pip { background: var(--down); }    [data-s="down"]    .chip { background: var(--down-wash);    color: var(--down); }
+[data-s="maint"]   .pip { background: var(--maint); }   [data-s="maint"]   .chip { background: var(--maint-wash);   color: var(--maint); }
+
+.grouping { padding: 13px 22px 6px; font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+
+/*
+ * Ninety hard bars is an engineer's chart. This is the same ninety days as one
+ * continuous band: the shape of the month is legible at a glance, and a bad day
+ * still shows up as a mark you can hover.
+ */
+.band { display: flex; height: 8px; border-radius: 999px; overflow: hidden; margin: 0 22px 16px; }
+.band i { flex: 1 1 0; background: var(--ok); transition: transform 0.15s; transform-origin: bottom; }
+.band i:hover { transform: scaleY(2.1); }
+.band i[data-s="warn"]    { background: var(--warn); }
+.band i[data-s="partial"] { background: var(--partial); }
+.band i[data-s="down"]    { background: var(--down); }
+.band i[data-s="maint"]   { background: var(--maint); }
+.bandnote { display: flex; justify-content: space-between; margin: -8px 22px 18px; font-size: 12.5px; color: var(--ink-soft); }
+
+/* ---------------------------------------------------------------- timeline */
+
+.story { list-style: none; margin: 0; padding: 0; }
+.story li { position: relative; padding: 0 0 26px 30px; }
+.story li::before {
+  content: ""; position: absolute; left: 4px; top: 7px;
+  width: 9px; height: 9px; border-radius: 50%; background: var(--ink-soft);
+  box-shadow: 0 0 0 4px var(--card);
+}
+.story li::after {
+  content: ""; position: absolute; left: 8px; top: 18px; bottom: -2px; width: 1px; background: var(--rule);
+}
+.story li:last-child { padding-bottom: 0; }
+.story li:last-child::after { display: none; }
+.story li.now::before { background: var(--down); }
+.story .stamp { font-size: 13px; color: var(--ink-soft); }
+.story .step { font-weight: 600; margin-right: 9px; }
+.story p { margin: 5px 0 0; color: var(--ink-mid); }
+
+/* -------------------------------------------------------------------- bits */
+
+.quiet { color: var(--ink-mid); }
+.small { font-size: 14px; }
+.tiny  { font-size: 13px; }
+.stack { display: grid; gap: 16px; }
+.row   { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+
+label { display: block; font-size: 14px; color: var(--ink-mid); margin-bottom: 6px; }
+input[type=text], input[type=email], input[type=password], select, textarea {
+  width: 100%; padding: 12px 14px; font: inherit; font-size: 15px;
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 9px;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--maint) 60%, transparent); outline-offset: 1px; border-color: transparent; }
+
+button {
+  font: inherit; font-size: 15px; font-weight: 500;
+  padding: 12px 20px; border-radius: 9px; border: 1px solid transparent;
+  background: var(--ink); color: var(--paper); cursor: pointer;
+  transition: transform 0.08s ease, opacity 0.15s;
+}
+button:hover { opacity: 0.88; }
+button:active { transform: translateY(1px); }
+button.plain { background: transparent; color: var(--ink-mid); border-color: var(--rule); }
+
+table.past { width: 100%; border-collapse: collapse; }
+table.past td { padding: 15px 22px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.past tr:last-child td { border-bottom: none; }
+table.past .when { color: var(--ink-soft); font-size: 14px; white-space: nowrap; width: 1%; }
+
+.emptiness { padding: 44px 22px; text-align: center; color: var(--ink-soft); }
+.emptiness b { display: block; font-family: var(--serif); font-size: 21px; color: var(--ink); margin-bottom: 7px; }
+
+footer.close { margin-top: 34px; text-align: center; color: var(--ink-soft); font-size: 13.5px; }
+footer.close a { color: var(--ink-mid); }
+
+/* One gentle arrival for the page as a whole. Never per row: a reader who
+ * arrives mid-outage should not watch their answer assemble itself. */
+.arrive { animation: arrive 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes arrive { from { opacity: 0; transform: translateY(7px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  /* With the sweep gone the beacon still has to read as "live", so the core
+   * stays and simply sits there. */
+  .beacon .ring { display: none; }
+}

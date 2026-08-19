@@ -88,13 +88,20 @@ deliberately contains no paths, in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Screen mocks
 
-`mocks/` holds a static preview of every screen -- the public page healthy and
-mid-incident, the incident and history views, subscribe, and the whole admin
-console. Open `mocks/index.html` in a browser; no server or database needed.
+Static previews, openable straight from a browser -- no server, no database.
 
-They link the application's real `globals.css` rather than a copy, and their
-uptime percentages are computed with the same weighting as the product, so a
-mock cannot quietly drift into showing a different design or different numbers.
+| Directory | What it is |
+| --- | --- |
+| [`mocks/`](mocks/) | **As built.** Every screen, linking the application's real `globals.css` so it cannot drift from the product. |
+| [`mocks-console/`](mocks-console/) | **A direction: dense.** The status page as an operations instrument -- latency traces, blast radius, keyboard navigation, dark-first. For the on-call engineer. |
+| [`mocks-calm/`](mocks-calm/) | **A direction: quiet.** The status page as reassurance -- one enormous plain-English sentence, then what it means for you specifically. For the worried customer. |
+
+The two alternatives are the same product told to two different readers, which
+is the real tension in a status page: the person deciding whether to page
+someone and the person deciding whether to keep working need almost opposite
+things. Each directory has a README arguing its case, including what got cut and
+why. Uptime figures in all three are computed with the product's own weighting,
+so no mock can quietly show a number the app would not.
 
 ## Layout
 

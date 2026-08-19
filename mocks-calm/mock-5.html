@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian &middot; Get told</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .review {
+    display:flex; gap:14px; align-items:center; flex-wrap:wrap;
+    padding:9px 24px; font-size:13px; background:var(--card);
+    border-bottom:1px solid var(--rule); color:var(--ink-soft);
+  }
+  .review a { color:var(--maint); text-decoration:none; }
+  .review .sp { flex:1; }
+  .review b { color:var(--ink); letter-spacing:0.07em; text-transform:uppercase; font-size:11.5px; }
+</style>
+</head>
+<body data-mood="ok">
+<div class="review">
+  <b>Calm</b><span>Get told</span>
+  <span class="sp"></span>
+  <span>5 of 6</span><a href="mock-4.html">Back</a><a href="index.html">Index</a><a href="mock-6.html">Next</a>
+</div>
+
+<div class="page">
+  <header class="masthead">
+    <a class="mark" href="mock-1.html">Meridian</a>
+    <nav>
+      <a href="mock-4.html">History</a>
+      <a href="mock-6.html">Planned work</a>
+      <a href="mock-5.html">Get told</a>
+    </nav>
+  </header>
+
+  <section class="verdict arrive">
+    <div class="beacon" aria-hidden="true">
+      <span class="ring"></span><span class="ring"></span><span class="ring"></span>
+      <span class="core"></span>
+    </div>
+    <h1>We will tell you</h1>
+    <p class="since">One email when something breaks, one when it is fixed.</p>
+  </section>
+  <div class="note arrive">
+    <header>By email</header>
+    <div class="inner stack">
+      <div>
+        <label for="em">Your email address</label>
+        <input id="em" type="email" placeholder="you@example.com">
+      </div>
+      <div>
+        <label for="pick">Only tell me about (leave empty for everything)</label>
+        <select id="pick" multiple size="5">
+          <option>The app</option><option>Signing in</option><option>Search</option>
+          <option>The API</option><option>Webhooks</option>
+          <option>Background work</option><option>Storage</option>
+        </select>
+      </div>
+      <div class="row"><button>Subscribe</button>
+        <span class="quiet tiny">We will send one message to check it is really you.</span></div>
+    </div>
+  </div>
+
+  <div class="note">
+    <header>Or to your own systems</header>
+    <div class="inner stack">
+      <div>
+        <label for="hook">A URL we can post to</label>
+        <input id="hook" type="text" placeholder="https://example.com/hooks/status">
+      </div>
+      <div class="row"><button class="plain">Add webhook</button>
+        <span class="quiet tiny">Signed, so you can check it really came from us.</span></div>
+    </div>
+  </div>
+
+  <div class="note">
+    <header>What we promise</header>
+    <div class="inner quiet small">
+      <p style="margin:0 0 9px">Only status. No product news, no offers, no newsletter.</p>
+      <p style="margin:0 0 9px">One click to stop, from any message, with no sign-in and no questions.</p>
+      <p style="margin:0">We will not share your address, and it is masked everywhere in our own admin tools.</p>
+    </div>
+  </div>
+  <footer class="close">
+    <p>Updated automatically. <a href="#">Machine-readable version</a> for anyone building on top of this.</p>
+  </footer>
+</div>
+<script>
+  // The only script on the page, and nothing here is load-bearing: every value
+  // it touches is already correct in the markup. A status page that needs
+  // JavaScript to tell the truth has picked the wrong dependency.
+
+  // Relative time, refreshed in place. "20 minutes ago" ages badly on a tab
+  // left open since breakfast, and on this page the age of the news is part of
+  // the news.
+  const opened = Date.now() - 46 * 60 * 1000;
+  const el = document.querySelector('[data-ago]');
+  const phrase = (ms) => {
+    const m = Math.floor(ms / 60000);
+    if (m < 1) return 'just now';
+    if (m < 60) return m + (m === 1 ? ' minute ago' : ' minutes ago');
+    const h = Math.floor(m / 60);
+    return h + (h === 1 ? ' hour ago' : ' hours ago');
+  };
+  if (el) setInterval(() => { el.textContent = phrase(Date.now() - opened); }, 15000);
+</script>
+</body>
+</html>

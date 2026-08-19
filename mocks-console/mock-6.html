@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Console &middot; Operator console</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .review {
+    display:flex; gap:14px; align-items:center; flex-wrap:wrap;
+    padding:7px 20px; font-family:var(--mono); font-size:11px;
+    background:var(--bg-inset); border-bottom:1px solid var(--line); color:var(--text-faint);
+  }
+  .review a { color:var(--maint); text-decoration:none; }
+  .review .sp { flex:1; }
+</style>
+</head>
+<body data-state="partial">
+<div class="review">
+  <b>CONSOLE</b><span>Operator console</span>
+  <span class="sp"></span>
+  <span>6/6</span><a href="mock-5.html">prev</a><a href="index.html">index</a><span class="faint">next</span>
+</div>
+
+<header class="top">
+  <div class="top-inner">
+    <span class="brand"><b>meridian</b><span>/status</span></span>
+    <svg class="pulse is-down" viewBox="0 0 54 14" aria-hidden="true">
+      <polyline class="pulse-run" points="0,7 10,7 13,2 16,12 19,7 30,7 33,4 36,10 39,7 54,7"/>
+    </svg>
+    <nav>
+      <a href="mock-1.html">Status</a>
+      <a href="mock-4.html">History</a>
+      <a href="mock-5.html">Subscribe</a>
+      <a href="mock-6.html">Console</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section class="headline" data-state="partial">
+  <span class="dot"></span>
+  <div>
+    <h1>Operator console</h1>
+    <div class="sub">signed in as ada@meridian.example &middot; owner &middot; 2FA on &middot; checked <span data-age>just now</span></div>
+  </div>
+  <div class="right">
+    <b data-count="99.94">99.940%</b>
+    90-day uptime &middot; 1 open
+  </div>
+</section>
+<div class="cols">
+  <div>
+    <div class="panel">
+      <h2><span>post an update</span><span data-s="down">inc_sfv023jzr08exgmy</span></h2>
+      <div class="pad stack">
+        <div class="row">
+          <div style="flex:1"><label for="st">status</label>
+            <select id="st"><option>investigating</option><option>identified</option>
+            <option selected>monitoring</option><option>resolved</option></select></div>
+          <div style="flex:1"><label for="im">impact</label>
+            <select id="im"><option>minor</option><option selected>major</option><option>critical</option></select></div>
+        </div>
+        <div><label for="bd">update</label>
+          <textarea id="bd" rows="4" placeholder="What changed since the last update?"></textarea></div>
+        <div class="row">
+          <label style="margin:0"><input type="checkbox" checked> notify 1,284 subscribers</label>
+          <label style="margin:0"><input type="checkbox"> allow reopening</label>
+        </div>
+        <div class="row"><button>Post update</button><button class="ghost">Save draft</button></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>components</h2>
+      <table class="log">
+        <tbody>
+          <tr><td class="k">api</td><td><select><option selected>partial outage</option><option>operational</option></select></td></tr>
+          <tr><td class="k">webhooks</td><td><select><option selected>degraded</option><option>operational</option></select></td></tr>
+          <tr><td class="k">workers</td><td><select><option selected>degraded</option><option>operational</option></select></td></tr>
+          <tr><td class="k">auth</td><td><select><option selected>operational</option></select></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <aside>
+    <div class="panel">
+      <h2>audit</h2>
+      <div class="pad tiny mono stack">
+        <div><span class="faint">15:24:06</span> incident.update <span data-s="ok">ok</span></div>
+        <div><span class="faint">14:52:41</span> incident.update <span data-s="ok">ok</span></div>
+        <div><span class="faint">14:41:02</span> authz.denied <span data-s="down">denied</span></div>
+        <div><span class="faint">14:38:12</span> incident.create <span data-s="ok">ok</span></div>
+        <div class="faint" style="margin-top:6px">chain verified &middot; 4,213 entries</div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>delivery queue</h2>
+      <div class="kpis">
+        <div class="kpi"><b>0</b><span>pending</span></div>
+        <div class="kpi"><b>3</b><span>sent</span></div>
+      </div>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <span>JSON: <a href="#">/api/v1/summary</a></span>
+  <span>Webhooks: HMAC-SHA256, timestamped</span>
+  <span>Press <kbd>?</kbd> for shortcuts</span>
+</footer>
+</main>
+
+<script>
+  // Three small pieces of behaviour, all of them load-bearing.
+
+  // 1. A clock that ticks. On a status page the age of the data is part of the
+  //    data: "updated 4s ago" and "updated 40 minutes ago" mean very different
+  //    things, and a static timestamp cannot tell you which you are looking at.
+  const since = Date.now();
+  const age = document.querySelector('[data-age]');
+  if (age) setInterval(() => {
+    const s = Math.floor((Date.now() - since) / 1000);
+    age.textContent = s < 60 ? s + 's ago' : Math.floor(s / 60) + 'm ago';
+  }, 1000);
+
+  // 2. Count the headline uptime up on arrival. Note which way the dependency
+  //    runs: the correct figure is already in the markup and this only animates
+  //    towards it. Rendering "0%" and relying on script to correct it would
+  //    mean a page claiming total unavailability whenever JavaScript is
+  //    blocked, slow or broken -- not a cosmetic failure on a status page.
+  const motionOk = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    const target = parseFloat(el.dataset.count);
+    if (!motionOk) return;
+    // Counts from 97% of the figure, not from zero, over 420ms.
+    //
+    // Status pages get screenshotted constantly -- into Slack, into tickets,
+    // into incident reviews -- and a capture taken mid-animation is a capture
+    // of whatever number happened to be on screen. Counting up from zero
+    // produced frames reading "36.277% uptime", which is not a number anyone
+    // should be able to paste anywhere. Starting near the target means every
+    // frame is plausible, and the effect still draws the eye.
+    const from = target * 0.97;
+    const started = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - started) / 420);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = (from + (target - from) * eased).toFixed(3) + '%';
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+
+  // 3. Keyboard shortcuts, because the audience for this design lives on them.
+  addEventListener('keydown', (e) => {
+    if (e.target.matches('input, textarea, select')) return;
+    const go = { s: 'mock-1.html', h: 'mock-4.html', b: 'mock-5.html', c: 'mock-6.html' }[e.key];
+    if (go) location.href = go;
+    if (e.key === '?') alert('s status  h history  b subscribe  c console');
+  });
+</script>
+</body>
+</html>

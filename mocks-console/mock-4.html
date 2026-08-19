@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Console &middot; History</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .review {
+    display:flex; gap:14px; align-items:center; flex-wrap:wrap;
+    padding:7px 20px; font-family:var(--mono); font-size:11px;
+    background:var(--bg-inset); border-bottom:1px solid var(--line); color:var(--text-faint);
+  }
+  .review a { color:var(--maint); text-decoration:none; }
+  .review .sp { flex:1; }
+</style>
+</head>
+<body data-state="ok">
+<div class="review">
+  <b>CONSOLE</b><span>History</span>
+  <span class="sp"></span>
+  <span>4/6</span><a href="mock-3.html">prev</a><a href="index.html">index</a><a href="mock-5.html">next</a>
+</div>
+
+<header class="top">
+  <div class="top-inner">
+    <span class="brand"><b>meridian</b><span>/status</span></span>
+    <svg class="pulse" viewBox="0 0 54 14" aria-hidden="true">
+      <polyline class="pulse-run" points="0,7 10,7 13,2 16,12 19,7 30,7 33,4 36,10 39,7 54,7"/>
+    </svg>
+    <nav>
+      <a href="mock-1.html">Status</a>
+      <a href="mock-4.html">History</a>
+      <a href="mock-5.html">Subscribe</a>
+      <a href="mock-6.html">Console</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section class="headline" data-state="ok">
+  <span class="dot"></span>
+  <div>
+    <h1>Incident history</h1>
+    <div class="sub">5 incidents in 90 days &middot; 99.94% availability &middot; checked <span data-age>just now</span></div>
+  </div>
+  <div class="right">
+    <b data-count="99.94">99.940%</b>
+    90-day uptime &middot; MTTR 2h 21m
+  </div>
+</section>
+<div class="cols">
+  <div>
+    <div class="panel">
+      <h2><span>incidents</span><span>last 90 days</span></h2>
+      <table class="log">
+        <thead><tr><th>date</th><th>incident</th><th>impact</th><th>duration</th><th>components</th></tr></thead>
+        <tbody><tr><td>19 Aug</td><td class="k"><a href="mock-3.html" style="text-decoration:none">Elevated API error rates</a></td><td><span class="tag" data-s="partial">major</span></td><td>46m</td><td class="faint">api, webhooks</td></tr><tr><td>12 Aug</td><td class="k"><a href="mock-3.html" style="text-decoration:none">Search results delayed</a></td><td><span class="tag" data-s="warn">minor</span></td><td>2h 11m</td><td class="faint">search</td></tr><tr><td>05 Aug</td><td class="k"><a href="mock-3.html" style="text-decoration:none">Storage migration</a></td><td><span class="tag" data-s="maint">maintenance</span></td><td>4h 00m</td><td class="faint">postgres</td></tr><tr><td>28 Jul</td><td class="k"><a href="mock-3.html" style="text-decoration:none">Webhook delivery backlog</a></td><td><span class="tag" data-s="warn">minor</span></td><td>3h 42m</td><td class="faint">webhooks</td></tr><tr><td>14 Jul</td><td class="k"><a href="mock-3.html" style="text-decoration:none">Authentication outage</a></td><td><span class="tag" data-s="down">critical</span></td><td>1h 07m</td><td class="faint">auth, api, web</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <aside>
+    <div class="panel">
+      <h2>by the numbers</h2>
+      <div class="kpis">
+        <div class="kpi"><b>5</b><span>incidents</span></div>
+        <div class="kpi"><b>1</b><span>critical</span></div>
+        <div class="kpi"><b>2h 21m</b><span>mean time to resolve</span></div>
+        <div class="kpi"><b>14m</b><span>mean time to identify</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>note</h2>
+      <div class="pad tiny dim">
+        Duration is measured from the first update to the resolving one, not from
+        the first customer report. Where those differ, the gap is the interesting
+        number and it belongs in the postmortem.
+      </div>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <span>JSON: <a href="#">/api/v1/summary</a></span>
+  <span>Webhooks: HMAC-SHA256, timestamped</span>
+  <span>Press <kbd>?</kbd> for shortcuts</span>
+</footer>
+</main>
+
+<script>
+  // Three small pieces of behaviour, all of them load-bearing.
+
+  // 1. A clock that ticks. On a status page the age of the data is part of the
+  //    data: "updated 4s ago" and "updated 40 minutes ago" mean very different
+  //    things, and a static timestamp cannot tell you which you are looking at.
+  const since = Date.now();
+  const age = document.querySelector('[data-age]');
+  if (age) setInterval(() => {
+    const s = Math.floor((Date.now() - since) / 1000);
+    age.textContent = s < 60 ? s + 's ago' : Math.floor(s / 60) + 'm ago';
+  }, 1000);
+
+  // 2. Count the headline uptime up on arrival. Note which way the dependency
+  //    runs: the correct figure is already in the markup and this only animates
+  //    towards it. Rendering "0%" and relying on script to correct it would
+  //    mean a page claiming total unavailability whenever JavaScript is
+  //    blocked, slow or broken -- not a cosmetic failure on a status page.
+  const motionOk = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    const target = parseFloat(el.dataset.count);
+    if (!motionOk) return;
+    // Counts from 97% of the figure, not from zero, over 420ms.
+    //
+    // Status pages get screenshotted constantly -- into Slack, into tickets,
+    // into incident reviews -- and a capture taken mid-animation is a capture
+    // of whatever number happened to be on screen. Counting up from zero
+    // produced frames reading "36.277% uptime", which is not a number anyone
+    // should be able to paste anywhere. Starting near the target means every
+    // frame is plausible, and the effect still draws the eye.
+    const from = target * 0.97;
+    const started = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - started) / 420);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = (from + (target - from) * eased).toFixed(3) + '%';
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+
+  // 3. Keyboard shortcuts, because the audience for this design lives on them.
+  addEventListener('keydown', (e) => {
+    if (e.target.matches('input, textarea, select')) return;
+    const go = { s: 'mock-1.html', h: 'mock-4.html', b: 'mock-5.html', c: 'mock-6.html' }[e.key];
+    if (go) location.href = go;
+    if (e.key === '?') alert('s status  h history  b subscribe  c console');
+  });
+</script>
+</body>
+</html>

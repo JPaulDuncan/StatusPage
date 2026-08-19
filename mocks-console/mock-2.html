@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Console &middot; Status - major incident</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .review {
+    display:flex; gap:14px; align-items:center; flex-wrap:wrap;
+    padding:7px 20px; font-family:var(--mono); font-size:11px;
+    background:var(--bg-inset); border-bottom:1px solid var(--line); color:var(--text-faint);
+  }
+  .review a { color:var(--maint); text-decoration:none; }
+  .review .sp { flex:1; }
+</style>
+</head>
+<body data-state="partial">
+<div class="review">
+  <b>CONSOLE</b><span>Status - major incident</span>
+  <span class="sp"></span>
+  <span>2/6</span><a href="mock-1.html">prev</a><a href="index.html">index</a><a href="mock-3.html">next</a>
+</div>
+
+<header class="top">
+  <div class="top-inner">
+    <span class="brand"><b>meridian</b><span>/status</span></span>
+    <svg class="pulse is-down" viewBox="0 0 54 14" aria-hidden="true">
+      <polyline class="pulse-run" points="0,7 10,7 13,2 16,12 19,7 30,7 33,4 36,10 39,7 54,7"/>
+    </svg>
+    <nav>
+      <a href="mock-1.html">Status</a>
+      <a href="mock-4.html">History</a>
+      <a href="mock-5.html">Subscribe</a>
+      <a href="mock-6.html">Console</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section class="headline" data-state="partial">
+  <span class="dot"></span>
+  <div>
+    <h1>Partial outage</h1>
+    <div class="sub">8 components &middot; 1 open incident &middot; checked <span data-age>just now</span></div>
+  </div>
+  <div class="right">
+    <b data-count="99.94">99.940%</b>
+    90-day uptime &middot; 2 affected
+  </div>
+</section>
+<div class="cols">
+  <div>
+    <div class="panel settle">
+      <h2><span>open</span><span data-s="down">live</span></h2>
+      
+<article class="inc live">
+  <h3><a href="mock-3.html">Elevated API error rates</a></h3>
+  <div class="meta">
+    <span class="tag" data-s="partial">major</span>
+    <span>inc_sfv023jzr08exgmy</span>
+    <span>opened 14:38:12Z</span>
+    <span>46m elapsed</span>
+    <span>affects: api, webhooks</span>
+  </div>
+  
+<ul class="tl">
+  <li><span class="what" data-s="warn">monitoring</span><span class="when">15:24:06Z</span>
+    <p>Rollback complete. Error rate back to baseline (0.02%). Holding for 30 minutes before resolving.</p></li>
+  <li><span class="what" data-s="partial">identified</span><span class="when">14:52:41Z</span>
+    <p>Config change deployed 14:30Z rejects a subset of authenticated requests. Rolling back. Webhook
+       deliveries queued in this window retry automatically.</p></li>
+  <li><span class="what" data-s="down">investigating</span><span class="when">14:38:12Z</span>
+    <p>Elevated 5xx on api. Sign-in unaffected. Paging the on-call for platform.</p></li>
+</ul>
+</article>
+    </div>
+    <div class="panel settle">
+      <h2><span>components</span><span>latency &middot; 90d</span></h2>
+      <div class="grp">core platform</div>
+<div>
+  <div class="svc" data-s="partial">
+    <span class="glyph">◑</span>
+    <span class="name">api<small>REST and GraphQL</small></span>
+    <span class="state">partial</span>
+    <span class="lat">252ms</span>
+    <svg class="spark" viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="120" height="22"/><polyline points="0.0,10.3 3.1,14.4 6.2,15.5 9.2,13.6 12.3,17.4 15.4,20.0 18.5,20.0 21.5,17.3 24.6,20.0 27.7,17.5 30.8,15.7 33.8,19.6 36.9,19.2 40.0,19.8 43.1,20.0 46.2,14.8 49.2,19.1 52.3,20.0 55.4,15.4 58.5,16.4 61.5,19.6 64.6,20.0 67.7,20.0 70.8,15.2 73.8,18.3 76.9,20.0 80.0,19.1 83.1,18.6 86.2,13.8 89.2,10.2 92.3,11.8 95.4,14.9 98.5,11.3 101.5,6.2 104.6,11.1 107.7,8.6 110.8,4.8 113.8,3.2 116.9,6.1 120.0,3.0"/></svg>
+  </div>
+  <div class="bars"><i data-s="ok" title="89d ago &middot; 100%"></i><i data-s="ok" title="88d ago &middot; 100%"></i><i data-s="ok" title="87d ago &middot; 100%"></i><i data-s="ok" title="86d ago &middot; 100%"></i><i data-s="ok" title="85d ago &middot; 100%"></i><i data-s="ok" title="84d ago &middot; 100%"></i><i data-s="ok" title="83d ago &middot; 100%"></i><i data-s="ok" title="82d ago &middot; 100%"></i><i data-s="ok" title="81d ago &middot; 100%"></i><i data-s="warn" title="80d ago &middot; 100.0%"></i><i data-s="ok" title="79d ago &middot; 100%"></i><i data-s="ok" title="78d ago &middot; 100%"></i><i data-s="warn" title="77d ago &middot; 100.0%"></i><i data-s="ok" title="76d ago &middot; 100%"></i><i data-s="ok" title="75d ago &middot; 100%"></i><i data-s="ok" title="74d ago &middot; 100%"></i><i data-s="ok" title="73d ago &middot; 100%"></i><i data-s="ok" title="72d ago &middot; 100%"></i><i data-s="warn" title="71d ago &middot; 100.0%"></i><i data-s="ok" title="70d ago &middot; 100%"></i><i data-s="ok" title="69d ago &middot; 100%"></i><i data-s="ok" title="68d ago &middot; 100%"></i><i data-s="ok" title="67d ago &middot; 100%"></i><i data-s="warn" title="66d ago &middot; 100.0%"></i><i data-s="ok" title="65d ago &middot; 100%"></i><i data-s="ok" title="64d ago &middot; 100%"></i><i data-s="ok" title="63d ago &middot; 100%"></i><i data-s="ok" title="62d ago &middot; 100%"></i><i data-s="ok" title="61d ago &middot; 100%"></i><i data-s="ok" title="60d ago &middot; 100%"></i><i data-s="ok" title="59d ago &middot; 100%"></i><i data-s="warn" title="58d ago &middot; 100.0%"></i><i data-s="ok" title="57d ago &middot; 100%"></i><i data-s="ok" title="56d ago &middot; 100%"></i><i data-s="ok" title="55d ago &middot; 100%"></i><i data-s="ok" title="54d ago &middot; 100%"></i><i data-s="ok" title="53d ago &middot; 100%"></i><i data-s="ok" title="52d ago &middot; 100%"></i><i data-s="ok" title="51d ago &middot; 100%"></i><i data-s="ok" title="50d ago &middot; 100%"></i><i data-s="ok" title="49d ago &middot; 100%"></i><i data-s="ok" title="48d ago &middot; 100%"></i><i data-s="ok" title="47d ago &middot; 100%"></i><i data-s="ok" title="46d ago &middot; 100%"></i><i data-s="ok" title="45d ago &middot; 100%"></i><i data-s="ok" title="44d ago &middot; 100%"></i><i data-s="ok" title="43d ago &middot; 100%"></i><i data-s="ok" title="42d ago &middot; 100%"></i><i data-s="warn" title="41d ago &middot; 100.0%"></i><i data-s="ok" title="40d ago &middot; 100%"></i><i data-s="ok" title="39d ago &middot; 100%"></i><i data-s="ok" title="38d ago &middot; 100%"></i><i data-s="ok" title="37d ago &middot; 100%"></i><i data-s="ok" title="36d ago &middot; 100%"></i><i data-s="ok" title="35d ago &middot; 100%"></i><i data-s="ok" title="34d ago &middot; 100%"></i><i data-s="ok" title="33d ago &middot; 100%"></i><i data-s="ok" title="32d ago &middot; 100%"></i><i data-s="ok" title="31d ago &middot; 100%"></i><i data-s="ok" title="30d ago &middot; 100%"></i><i data-s="ok" title="29d ago &middot; 100%"></i><i data-s="ok" title="28d ago &middot; 100%"></i><i data-s="ok" title="27d ago &middot; 100%"></i><i data-s="ok" title="26d ago &middot; 100%"></i><i data-s="ok" title="25d ago &middot; 100%"></i><i data-s="ok" title="24d ago &middot; 100%"></i><i data-s="ok" title="23d ago &middot; 100%"></i><i data-s="warn" title="22d ago &middot; 100.0%"></i><i data-s="ok" title="21d ago &middot; 100%"></i><i data-s="ok" title="20d ago &middot; 100%"></i><i data-s="ok" title="19d ago &middot; 100%"></i><i data-s="ok" title="18d ago &middot; 100%"></i><i data-s="ok" title="17d ago &middot; 100%"></i><i data-s="ok" title="16d ago &middot; 100%"></i><i data-s="ok" title="15d ago &middot; 100%"></i><i data-s="ok" title="14d ago &middot; 100%"></i><i data-s="ok" title="13d ago &middot; 100%"></i><i data-s="ok" title="12d ago &middot; 100%"></i><i data-s="ok" title="11d ago &middot; 100%"></i><i data-s="ok" title="10d ago &middot; 100%"></i><i data-s="ok" title="9d ago &middot; 100%"></i><i data-s="ok" title="8d ago &middot; 100%"></i><i data-s="ok" title="7d ago &middot; 100%"></i><i data-s="ok" title="6d ago &middot; 100%"></i><i data-s="ok" title="5d ago &middot; 100%"></i><i data-s="ok" title="4d ago &middot; 100%"></i><i data-s="warn" title="3d ago &middot; 100.0%"></i><i data-s="ok" title="2d ago &middot; 100%"></i><i data-s="ok" title="1d ago &middot; 100%"></i><i data-s="partial" title="today &middot; 96.9%"></i></div>
+  <div class="barlegend"><span>90d</span><span class="mono">99.965% uptime</span><span>now</span></div>
+</div>
+<div>
+  <div class="svc" data-s="ok">
+    <span class="glyph">●</span>
+    <span class="name">web<small>app.meridian.example</small></span>
+    <span class="state">operational</span>
+    <span class="lat">36ms</span>
+    <svg class="spark" viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="120" height="22"/><polyline points="0.0,9.0 3.1,11.8 6.2,7.8 9.2,10.0 12.3,10.3 15.4,7.0 18.5,8.2 21.5,8.1 24.6,11.0 27.7,7.1 30.8,3.0 33.8,5.8 36.9,8.9 40.0,9.2 43.1,9.0 46.2,6.7 49.2,8.0 52.3,7.3 55.4,10.1 58.5,12.5 61.5,16.1 64.6,15.7 67.7,15.2 70.8,14.2 73.8,10.5 76.9,12.1 80.0,13.5 83.1,13.8 86.2,10.0 89.2,11.7 92.3,13.4 95.4,14.0 98.5,12.4 101.5,14.3 104.6,17.0 107.7,15.1 110.8,14.5 113.8,13.8 116.9,17.9 120.0,20.0"/></svg>
+  </div>
+  <div class="bars"><i data-s="ok" title="89d ago &middot; 100%"></i><i data-s="ok" title="88d ago &middot; 100%"></i><i data-s="ok" title="87d ago &middot; 100%"></i><i data-s="ok" title="86d ago &middot; 100%"></i><i data-s="ok" title="85d ago &middot; 100%"></i><i data-s="ok" title="84d ago &middot; 100%"></i><i data-s="ok" title="83d ago &middot; 100%"></i><i data-s="ok" title="82d ago &middot; 100%"></i><i data-s="ok" title="81d ago &middot; 100%"></i><i data-s="ok" title="80d ago &middot; 100%"></i><i data-s="ok" title="79d ago &middot; 100%"></i><i data-s="ok" title="78d ago &middot; 100%"></i><i data-s="ok" title="77d ago &middot; 100%"></i><i data-s="ok" title="76d ago &middot; 100%"></i><i data-s="ok" title="75d ago &middot; 100%"></i><i data-s="ok" title="74d ago &middot; 100%"></i><i data-s="ok" title="73d ago &middot; 100%"></i><i data-s="ok" title="72d ago &middot; 100%"></i><i data-s="ok" title="71d ago &middot; 100%"></i><i data-s="ok" title="70d ago &middot; 100%"></i><i data-s="ok" title="69d ago &middot; 100%"></i><i data-s="warn" title="68d ago &middot; 100.0%"></i><i data-s="ok" title="67d ago &middot; 100%"></i><i data-s="ok" title="66d ago &middot; 100%"></i><i data-s="ok" title="65d ago &middot; 100%"></i><i data-s="ok" title="64d ago &middot; 100%"></i><i data-s="ok" title="63d ago &middot; 100%"></i><i data-s="ok" title="62d ago &middot; 100%"></i><i data-s="warn" title="61d ago &middot; 100.0%"></i><i data-s="ok" title="60d ago &middot; 100%"></i><i data-s="ok" title="59d ago &middot; 100%"></i><i data-s="ok" title="58d ago &middot; 100%"></i><i data-s="ok" title="57d ago &middot; 100%"></i><i data-s="ok" title="56d ago &middot; 100%"></i><i data-s="ok" title="55d ago &middot; 100%"></i><i data-s="ok" title="54d ago &middot; 100%"></i><i data-s="ok" title="53d ago &middot; 100%"></i><i data-s="ok" title="52d ago &middot; 100%"></i><i data-s="ok" title="51d ago &middot; 100%"></i><i data-s="ok" title="50d ago &middot; 100%"></i><i data-s="ok" title="49d ago &middot; 100%"></i><i data-s="ok" title="48d ago &middot; 100%"></i><i data-s="ok" title="47d ago &middot; 100%"></i><i data-s="ok" title="46d ago &middot; 100%"></i><i data-s="ok" title="45d ago &middot; 100%"></i><i data-s="ok" title="44d ago &middot; 100%"></i><i data-s="ok" title="43d ago &middot; 100%"></i><i data-s="ok" title="42d ago &middot; 100%"></i><i data-s="ok" title="41d ago &middot; 100%"></i><i data-s="ok" title="40d ago &middot; 100%"></i><i data-s="ok" title="39d ago &middot; 100%"></i><i data-s="ok" title="38d ago &middot; 100%"></i><i data-s="ok" title="37d ago &middot; 100%"></i><i data-s="ok" title="36d ago &middot; 100%"></i><i data-s="ok" title="35d ago &middot; 100%"></i><i data-s="ok" title="34d ago &middot; 100%"></i><i data-s="ok" title="33d ago &middot; 100%"></i><i data-s="ok" title="32d ago &middot; 100%"></i><i data-s="ok" title="31d ago &middot; 100%"></i><i data-s="ok" title="30d ago &middot; 100%"></i><i data-s="ok" title="29d ago &middot; 100%"></i><i data-s="ok" title="28d ago &middot; 100%"></i><i data-s="ok" title="27d ago &middot; 100%"></i><i data-s="ok" title="26d ago &middot; 100%"></i><i data-s="ok" title="25d ago &middot; 100%"></i><i data-s="ok" title="24d ago &middot; 100%"></i><i data-s="ok" title="23d ago &middot; 100%"></i><i data-s="ok" title="22d ago &middot; 100%"></i><i data-s="ok" title="21d ago &middot; 100%"></i><i data-s="ok" title="20d ago &middot; 100%"></i><i data-s="ok" title="19d ago &middot; 100%"></i><i data-s="ok" title="18d ago &middot; 100%"></i><i data-s="ok" title="17d ago &middot; 100%"></i><i data-s="ok" title="16d ago &middot; 100%"></i><i data-s="ok" title="15d ago &middot; 100%"></i><i data-s="ok" title="14d ago &middot; 100%"></i><i data-s="ok" title="13d ago &middot; 100%"></i><i data-s="ok" title="12d ago &middot; 100%"></i><i data-s="ok" title="11d ago &middot; 100%"></i><i data-s="ok" title="10d ago &middot; 100%"></i><i data-s="ok" title="9d ago &middot; 100%"></i><i data-s="ok" title="8d ago &middot; 100%"></i><i data-s="ok" title="7d ago &middot; 100%"></i><i data-s="ok" title="6d ago &middot; 100%"></i><i data-s="ok" title="5d ago &middot; 100%"></i><i data-s="ok" title="4d ago &middot; 100%"></i><i data-s="ok" title="3d ago &middot; 100%"></i><i data-s="ok" title="2d ago &middot; 100%"></i><i data-s="ok" title="1d ago &middot; 100%"></i><i data-s="ok" title="today &middot; 100%"></i></div>
+  <div class="barlegend"><span>90d</span><span class="mono">100.000% uptime</span><span>now</span></div>
+</div>
+<div>
+  <div class="svc" data-s="ok">
+    <span class="glyph">●</span>
+    <span class="name">auth<small>sign-in and tokens</small></span>
+    <span class="state">operational</span>
+    <span class="lat">25ms</span>
+    <svg class="spark" viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="120" height="22"/><polyline points="0.0,5.8 3.1,5.8 6.2,5.3 9.2,6.4 12.3,9.5 15.4,10.6 18.5,13.2 21.5,16.1 24.6,18.8 27.7,20.0 30.8,19.6 33.8,20.0 36.9,19.0 40.0,20.0 43.1,16.8 46.2,15.6 49.2,13.5 52.3,12.3 55.4,10.3 58.5,6.9 61.5,3.0 64.6,5.6 67.7,7.2 70.8,8.9 73.8,11.1 76.9,9.0 80.0,5.7 83.1,9.1 86.2,11.7 89.2,8.5 92.3,11.5 95.4,14.8 98.5,11.7 101.5,13.4 104.6,17.2 107.7,16.7 110.8,19.1 113.8,20.0 116.9,20.0 120.0,17.5"/></svg>
+  </div>
+  <div class="bars"><i data-s="ok" title="89d ago &middot; 100%"></i><i data-s="ok" title="88d ago &middot; 100%"></i><i data-s="ok" title="87d ago &middot; 100%"></i><i data-s="ok" title="86d ago &middot; 100%"></i><i data-s="ok" title="85d ago &middot; 100%"></i><i data-s="ok" title="84d ago &middot; 100%"></i><i data-s="warn" title="83d ago &middot; 100.0%"></i><i data-s="ok" title="82d ago &middot; 100%"></i><i data-s="ok" title="81d ago &middot; 100%"></i><i data-s="ok" title="80d ago &middot; 100%"></i><i data-s="ok" title="79d ago &middot; 100%"></i><i data-s="ok" title="78d ago &middot; 100%"></i><i data-s="ok" title="77d ago &middot; 100%"></i><i data-s="ok" title="76d ago &middot; 100%"></i><i data-s="ok" title="75d ago &middot; 100%"></i><i data-s="ok" title="74d ago &middot; 100%"></i><i data-s="ok" title="73d ago &middot; 100%"></i><i data-s="ok" title="72d ago &middot; 100%"></i><i data-s="ok" title="71d ago &middot; 100%"></i><i data-s="ok" title="70d ago &middot; 100%"></i><i data-s="ok" title="69d ago &middot; 100%"></i><i data-s="ok" title="68d ago &middot; 100%"></i><i data-s="ok" title="67d ago &middot; 100%"></i><i data-s="ok" title="66d ago &middot; 100%"></i><i data-s="ok" title="65d ago &middot; 100%"></i><i data-s="ok" title="64d ago &middot; 100%"></i><i data-s="ok" title="63d ago &middot; 100%"></i><i data-s="ok" title="62d ago &middot; 100%"></i><i data-s="ok" title="61d ago &middot; 100%"></i><i data-s="ok" title="60d ago &middot; 100%"></i><i data-s="ok" title="59d ago &middot; 100%"></i><i data-s="ok" title="58d ago &middot; 100%"></i><i data-s="ok" title="57d ago &middot; 100%"></i><i data-s="ok" title="56d ago &middot; 100%"></i><i data-s="ok" title="55d ago &middot; 100%"></i><i data-s="ok" title="54d ago &middot; 100%"></i><i data-s="ok" title="53d ago &middot; 100%"></i><i data-s="ok" title="52d ago &middot; 100%"></i><i data-s="ok" title="51d ago &middot; 100%"></i><i data-s="ok" title="50d ago &middot; 100%"></i><i data-s="ok" title="49d ago &middot; 100%"></i><i data-s="ok" title="48d ago &middot; 100%"></i><i data-s="ok" title="47d ago &middot; 100%"></i><i data-s="ok" title="46d ago &middot; 100%"></i><i data-s="ok" title="45d ago &middot; 100%"></i><i data-s="ok" title="44d ago &middot; 100%"></i><i data-s="ok" title="43d ago &middot; 100%"></i><i data-s="ok" title="42d ago &middot; 100%"></i><i data-s="ok" title="41d ago &middot; 100%"></i><i data-s="ok" title="40d ago &middot; 100%"></i><i data-s="ok" title="39d ago &middot; 100%"></i><i data-s="ok" title="38d ago &middot; 100%"></i><i data-s="ok" title="37d ago &middot; 100%"></i><i data-s="ok" title="36d ago &middot; 100%"></i><i data-s="ok" title="35d ago &middot; 100%"></i><i data-s="ok" title="34d ago &middot; 100%"></i><i data-s="ok" title="33d ago &middot; 100%"></i><i data-s="ok" title="32d ago &middot; 100%"></i><i data-s="ok" title="31d ago &middot; 100%"></i><i data-s="ok" title="30d ago &middot; 100%"></i><i data-s="ok" title="29d ago &middot; 100%"></i><i data-s="ok" title="28d ago &middot; 100%"></i><i data-s="ok" title="27d ago &middot; 100%"></i><i data-s="ok" title="26d ago &middot; 100%"></i><i data-s="ok" title="25d ago &middot; 100%"></i><i data-s="ok" title="24d ago &middot; 100%"></i><i data-s="ok" title="23d ago &middot; 100%"></i><i data-s="ok" title="22d ago &middot; 100%"></i><i data-s="ok" title="21d ago &middot; 100%"></i><i data-s="ok" title="20d ago &middot; 100%"></i><i data-s="ok" title="19d ago &middot; 100%"></i><i data-s="ok" title="18d ago &middot; 100%"></i><i data-s="ok" title="17d ago &middot; 100%"></i><i data-s="ok" title="16d ago &middot; 100%"></i><i data-s="ok" title="15d ago &middot; 100%"></i><i data-s="ok" title="14d ago &middot; 100%"></i><i data-s="ok" title="13d ago &middot; 100%"></i><i data-s="ok" title="12d ago &middot; 100%"></i><i data-s="ok" title="11d ago &middot; 100%"></i><i data-s="ok" title="10d ago &middot; 100%"></i><i data-s="ok" title="9d ago &middot; 100%"></i><i data-s="ok" title="8d ago &middot; 100%"></i><i data-s="ok" title="7d ago &middot; 100%"></i><i data-s="ok" title="6d ago &middot; 100%"></i><i data-s="ok" title="5d ago &middot; 100%"></i><i data-s="ok" title="4d ago &middot; 100%"></i><i data-s="ok" title="3d ago &middot; 100%"></i><i data-s="ok" title="2d ago &middot; 100%"></i><i data-s="ok" title="1d ago &middot; 100%"></i><i data-s="ok" title="today &middot; 100%"></i></div>
+  <div class="barlegend"><span>90d</span><span class="mono">100.000% uptime</span><span>now</span></div>
+</div><div class="grp">data and jobs</div>
+<div>
+  <div class="svc" data-s="ok">
+    <span class="glyph">●</span>
+    <span class="name">postgres<small>primary cluster</small></span>
+    <span class="state">operational</span>
+    <span class="lat">40ms</span>
+    <svg class="spark" viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="120" height="22"/><polyline points="0.0,6.0 3.1,5.6 6.2,8.0 9.2,4.5 12.3,5.2 15.4,3.0 18.5,6.5 21.5,9.0 24.6,5.5 27.7,3.1 30.8,6.7 33.8,6.9 36.9,7.5 40.0,9.5 43.1,12.5 46.2,13.9 49.2,16.6 52.3,18.9 55.4,16.2 58.5,17.3 61.5,18.8 64.6,19.6 67.7,20.0 70.8,17.0 73.8,16.9 76.9,15.7 80.0,12.0 83.1,14.9 86.2,14.4 89.2,14.6 92.3,12.5 95.4,11.7 98.5,12.1 101.5,14.9 104.6,14.7 107.7,12.5 110.8,9.1 113.8,9.4 116.9,9.4 120.0,7.1"/></svg>
+  </div>
+  <div class="bars"><i data-s="ok" title="89d ago &middot; 100%"></i><i data-s="ok" title="88d ago &middot; 100%"></i><i data-s="ok" title="87d ago &middot; 100%"></i><i data-s="ok" title="86d ago &middot; 100%"></i><i data-s="ok" title="85d ago &middot; 100%"></i><i data-s="ok" title="84d ago &middot; 100%"></i><i data-s="ok" title="83d ago &middot; 100%"></i><i data-s="ok" title="82d ago &middot; 100%"></i><i data-s="ok" title="81d ago &middot; 100%"></i><i data-s="ok" title="80d ago &middot; 100%"></i><i data-s="ok" title="79d ago &middot; 100%"></i><i data-s="ok" title="78d ago &middot; 100%"></i><i data-s="ok" title="77d ago &middot; 100%"></i><i data-s="ok" title="76d ago &middot; 100%"></i><i data-s="ok" title="75d ago &middot; 100%"></i><i data-s="ok" title="74d ago &middot; 100%"></i><i data-s="ok" title="73d ago &middot; 100%"></i><i data-s="ok" title="72d ago &middot; 100%"></i><i data-s="ok" title="71d ago &middot; 100%"></i><i data-s="ok" title="70d ago &middot; 100%"></i><i data-s="ok" title="69d ago &middot; 100%"></i><i data-s="ok" title="68d ago &middot; 100%"></i><i data-s="ok" title="67d ago &middot; 100%"></i><i data-s="ok" title="66d ago &middot; 100%"></i><i data-s="ok" title="65d ago &middot; 100%"></i><i data-s="ok" title="64d ago &middot; 100%"></i><i data-s="ok" title="63d ago &middot; 100%"></i><i data-s="ok" title="62d ago &middot; 100%"></i><i data-s="ok" title="61d ago &middot; 100%"></i><i data-s="ok" title="60d ago &middot; 100%"></i><i data-s="ok" title="59d ago &middot; 100%"></i><i data-s="ok" title="58d ago &middot; 100%"></i><i data-s="ok" title="57d ago &middot; 100%"></i><i data-s="ok" title="56d ago &middot; 100%"></i><i data-s="ok" title="55d ago &middot; 100%"></i><i data-s="ok" title="54d ago &middot; 100%"></i><i data-s="ok" title="53d ago &middot; 100%"></i><i data-s="ok" title="52d ago &middot; 100%"></i><i data-s="ok" title="51d ago &middot; 100%"></i><i data-s="ok" title="50d ago &middot; 100%"></i><i data-s="ok" title="49d ago &middot; 100%"></i><i data-s="ok" title="48d ago &middot; 100%"></i><i data-s="ok" title="47d ago &middot; 100%"></i><i data-s="ok" title="46d ago &middot; 100%"></i><i data-s="ok" title="45d ago &middot; 100%"></i><i data-s="ok" title="44d ago &middot; 100%"></i><i data-s="ok" title="43d ago &middot; 100%"></i><i data-s="ok" title="42d ago &middot; 100%"></i><i data-s="ok" title="41d ago &middot; 100%"></i><i data-s="ok" title="40d ago &middot; 100%"></i><i data-s="ok" title="39d ago &middot; 100%"></i><i data-s="ok" title="38d ago &middot; 100%"></i><i data-s="ok" title="37d ago &middot; 100%"></i><i data-s="partial" title="36d ago &middot; 94.8%"></i><i data-s="ok" title="35d ago &middot; 100%"></i><i data-s="ok" title="34d ago &middot; 100%"></i><i data-s="ok" title="33d ago &middot; 100%"></i><i data-s="ok" title="32d ago &middot; 100%"></i><i data-s="ok" title="31d ago &middot; 100%"></i><i data-s="ok" title="30d ago &middot; 100%"></i><i data-s="ok" title="29d ago &middot; 100%"></i><i data-s="ok" title="28d ago &middot; 100%"></i><i data-s="ok" title="27d ago &middot; 100%"></i><i data-s="ok" title="26d ago &middot; 100%"></i><i data-s="ok" title="25d ago &middot; 100%"></i><i data-s="ok" title="24d ago &middot; 100%"></i><i data-s="ok" title="23d ago &middot; 100%"></i><i data-s="ok" title="22d ago &middot; 100%"></i><i data-s="ok" title="21d ago &middot; 100%"></i><i data-s="ok" title="20d ago &middot; 100%"></i><i data-s="ok" title="19d ago &middot; 100%"></i><i data-s="ok" title="18d ago &middot; 100%"></i><i data-s="ok" title="17d ago &middot; 100%"></i><i data-s="ok" title="16d ago &middot; 100%"></i><i data-s="ok" title="15d ago &middot; 100%"></i><i data-s="ok" title="14d ago &middot; 100%"></i><i data-s="ok" title="13d ago &middot; 100%"></i><i data-s="ok" title="12d ago &middot; 100%"></i><i data-s="ok" title="11d ago &middot; 100%"></i><i data-s="ok" title="10d ago &middot; 100%"></i><i data-s="ok" title="9d ago &middot; 100%"></i><i data-s="warn" title="8d ago &middot; 100.0%"></i><i data-s="ok" title="7d ago &middot; 100%"></i><i data-s="ok" title="6d ago &middot; 100%"></i><i data-s="ok" title="5d ago &middot; 100%"></i><i data-s="ok" title="4d ago &middot; 100%"></i><i data-s="ok" title="3d ago &middot; 100%"></i><i data-s="ok" title="2d ago &middot; 100%"></i><i data-s="ok" title="1d ago &middot; 100%"></i><i data-s="ok" title="today &middot; 100%"></i></div>
+  <div class="barlegend"><span>90d</span><span class="mono">99.942% uptime</span><span>now</span></div>
+</div>
+<div>
+  <div class="svc" data-s="warn">
+    <span class="glyph">◐</span>
+    <span class="name">workers<small>async processing</small></span>
+    <span class="state">degraded</span>
+    <span class="lat">147ms</span>
+    <svg class="spark" viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="120" height="22"/><polyline points="0.0,19.8 3.1,19.4 6.2,15.1 9.2,9.8 12.3,6.7 15.4,7.7 18.5,7.3 21.5,3.9 24.6,3.0 27.7,5.5 30.8,8.8 33.8,3.7 36.9,8.5 40.0,13.8 43.1,13.5 46.2,17.0 49.2,19.9 52.3,18.4 55.4,15.4 58.5,15.2 61.5,10.1 64.6,9.1 67.7,10.9 70.8,8.4 73.8,11.6 76.9,11.5 80.0,10.0 83.1,14.2 86.2,15.0 89.2,11.2 92.3,10.3 95.4,5.7 98.5,8.1 101.5,6.6 104.6,7.2 107.7,12.1 110.8,10.8 113.8,10.9 116.9,16.1 120.0,20.0"/></svg>
+  </div>
+  <div class="bars"><i data-s="ok" title="89d ago &middot; 100%"></i><i data-s="ok" title="88d ago &middot; 100%"></i><i data-s="ok" title="87d ago &middot; 100%"></i><i data-s="ok" title="86d ago &middot; 100%"></i><i data-s="ok" title="85d ago &middot; 100%"></i><i data-s="ok" title="84d ago &middot; 100%"></i><i data-s="warn" title="83d ago &middot; 100.0%"></i><i data-s="ok" title="82d ago &middot; 100%"></i><i data-s="ok" title="81d ago &middot; 100%"></i><i data-s="ok" title="80d ago &middot; 100%"></i><i data-s="ok" title="79d ago &middot; 100%"></i><i data-s="ok" title="78d ago &middot; 100%"></i><i data-s="ok" title="77d ago &middot; 100%"></i><i data-s="ok" title="76d ago &middot; 100%"></i><i data-s="ok" title="75d ago &middot; 100%"></i><i data-s="warn" title="74d ago &middot; 100.0%"></i><i data-s="ok" title="73d ago &middot; 100%"></i><i data-s="ok" title="72d ago &middot; 100%"></i><i data-s="ok" title="71d ago &middot; 100%"></i><i data-s="ok" title="70d ago &middot; 100%"></i><i data-s="ok" title="69d ago &middot; 100%"></i><i data-s="ok" title="68d ago &middot; 100%"></i><i data-s="ok" title="67d ago &middot; 100%"></i><i data-s="ok" title="66d ago &middot; 100%"></i><i data-s="warn" title="65d ago &middot; 100.0%"></i><i data-s="ok" title="64d ago &middot; 100%"></i><i data-s="ok" title="63d ago &middot; 100%"></i><i data-s="ok" title="62d ago &middot; 100%"></i><i data-s="ok" title="61d ago &middot; 100%"></i><i data-s="ok" title="60d ago &middot; 100%"></i><i data-s="ok" title="59d ago &middot; 100%"></i><i data-s="ok" title="58d ago &middot; 100%"></i><i data-s="ok" title="57d ago &middot; 100%"></i><i data-s="ok" title="56d ago &middot; 100%"></i><i data-s="ok" title="55d ago &middot; 100%"></i><i data-s="ok" title="54d ago &middot; 100%"></i><i data-s="ok" title="53d ago &middot; 100%"></i><i data-s="ok" title="52d ago &middot; 100%"></i><i data-s="ok" title="51d ago &middot; 100%"></i><i data-s="ok" title="50d ago &middot; 100%"></i><i data-s="ok" title="49d ago &middot; 100%"></i><i data-s="ok" title="48d ago &middot; 100%"></i><i data-s="ok" title="47d ago &middot; 100%"></i><i data-s="ok" title="46d ago &middot; 100%"></i><i data-s="ok" title="45d ago &middot; 100%"></i><i data-s="warn" title="44d ago &middot; 100.0%"></i><i data-s="ok" title="43d ago &middot; 100%"></i><i data-s="ok" title="42d ago &middot; 100%"></i><i data-s="ok" title="41d ago &middot; 100%"></i><i data-s="ok" title="40d ago &middot; 100%"></i><i data-s="ok" title="39d ago &middot; 100%"></i><i data-s="ok" title="38d ago &middot; 100%"></i><i data-s="ok" title="37d ago &middot; 100%"></i><i data-s="ok" title="36d ago &middot; 100%"></i><i data-s="ok" title="35d ago &middot; 100%"></i><i data-s="warn" title="34d ago &middot; 100.0%"></i><i data-s="ok" title="33d ago &middot; 100%"></i><i data-s="warn" title="32d ago &middot; 100.0%"></i><i data-s="ok" title="31d ago &middot; 100%"></i><i data-s="ok" title="30d ago &middot; 100%"></i><i data-s="warn" title="29d ago &middot; 100.0%"></i><i data-s="ok" title="28d ago &middot; 100%"></i><i data-s="ok" title="27d ago &middot; 100%"></i><i data-s="ok" title="26d ago &middot; 100%"></i><i data-s="ok" title="25d ago &middot; 100%"></i><i data-s="ok" title="24d ago &middot; 100%"></i><i data-s="ok" title="23d ago &middot; 100%"></i><i data-s="ok" title="22d ago &middot; 100%"></i><i data-s="ok" title="21d ago &middot; 100%"></i><i data-s="ok" title="20d ago &middot; 100%"></i><i data-s="ok" title="19d ago &middot; 100%"></i><i data-s="ok" title="18d ago &middot; 100%"></i><i data-s="ok" title="17d ago &middot; 100%"></i><i data-s="ok" title="16d ago &middot; 100%"></i><i data-s="ok" title="15d ago &middot; 100%"></i><i data-s="ok" title="14d ago &middot; 100%"></i><i data-s="ok" title="13d ago &middot; 100%"></i><i data-s="ok" title="12d ago &middot; 100%"></i><i data-s="ok" title="11d ago &middot; 100%"></i><i data-s="ok" title="10d ago &middot; 100%"></i><i data-s="ok" title="9d ago &middot; 100%"></i><i data-s="ok" title="8d ago &middot; 100%"></i><i data-s="ok" title="7d ago &middot; 100%"></i><i data-s="ok" title="6d ago &middot; 100%"></i><i data-s="ok" title="5d ago &middot; 100%"></i><i data-s="ok" title="4d ago &middot; 100%"></i><i data-s="ok" title="3d ago &middot; 100%"></i><i data-s="ok" title="2d ago &middot; 100%"></i><i data-s="ok" title="1d ago &middot; 100%"></i><i data-s="warn" title="today &middot; 100.0%"></i></div>
+  <div class="barlegend"><span>90d</span><span class="mono">100.000% uptime</span><span>now</span></div>
+</div>
+<div>
+  <div class="svc" data-s="ok">
+    <span class="glyph">●</span>
+    <span class="name">search<small>full-text index</small></span>
+    <span class="state">operational</span>
+    <span class="lat">67ms</span>
+    <svg class="spark" viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="120" height="22"/><polyline points="0.0,14.4 3.1,14.9 6.2,14.6 9.2,14.9 12.3,16.8 15.4,15.9 18.5,13.6 21.5,15.1 24.6,15.9 27.7,17.7 30.8,18.4 33.8,18.7 36.9,18.8 40.0,19.0 43.1,17.7 46.2,17.3 49.2,17.2 52.3,17.9 55.4,20.0 58.5,17.7 61.5,16.6 64.6,14.3 67.7,14.3 70.8,13.6 73.8,14.9 76.9,17.1 80.0,15.8 83.1,13.4 86.2,13.2 89.2,10.9 92.3,8.6 95.4,7.4 98.5,9.2 101.5,6.9 104.6,7.3 107.7,5.1 110.8,3.7 113.8,3.0 116.9,3.0 120.0,4.0"/></svg>
+  </div>
+  <div class="bars"><i data-s="ok" title="89d ago &middot; 100%"></i><i data-s="ok" title="88d ago &middot; 100%"></i><i data-s="ok" title="87d ago &middot; 100%"></i><i data-s="ok" title="86d ago &middot; 100%"></i><i data-s="warn" title="85d ago &middot; 100.0%"></i><i data-s="ok" title="84d ago &middot; 100%"></i><i data-s="ok" title="83d ago &middot; 100%"></i><i data-s="ok" title="82d ago &middot; 100%"></i><i data-s="ok" title="81d ago &middot; 100%"></i><i data-s="ok" title="80d ago &middot; 100%"></i><i data-s="ok" title="79d ago &middot; 100%"></i><i data-s="ok" title="78d ago &middot; 100%"></i><i data-s="ok" title="77d ago &middot; 100%"></i><i data-s="ok" title="76d ago &middot; 100%"></i><i data-s="ok" title="75d ago &middot; 100%"></i><i data-s="ok" title="74d ago &middot; 100%"></i><i data-s="ok" title="73d ago &middot; 100%"></i><i data-s="ok" title="72d ago &middot; 100%"></i><i data-s="ok" title="71d ago &middot; 100%"></i><i data-s="ok" title="70d ago &middot; 100%"></i><i data-s="ok" title="69d ago &middot; 100%"></i><i data-s="ok" title="68d ago &middot; 100%"></i><i data-s="ok" title="67d ago &middot; 100%"></i><i data-s="ok" title="66d ago &middot; 100%"></i><i data-s="ok" title="65d ago &middot; 100%"></i><i data-s="ok" title="64d ago &middot; 100%"></i><i data-s="ok" title="63d ago &middot; 100%"></i><i data-s="ok" title="62d ago &middot; 100%"></i><i data-s="ok" title="61d ago &middot; 100%"></i><i data-s="ok" title="60d ago &middot; 100%"></i><i data-s="ok" title="59d ago &middot; 100%"></i><i data-s="ok" title="58d ago &middot; 100%"></i><i data-s="ok" title="57d ago &middot; 100%"></i><i data-s="ok" title="56d ago &middot; 100%"></i><i data-s="ok" title="55d ago &middot; 100%"></i><i data-s="ok" title="54d ago &middot; 100%"></i><i data-s="ok" title="53d ago &middot; 100%"></i><i data-s="ok" title="52d ago &middot; 100%"></i><i data-s="ok" title="51d ago &middot; 100%"></i><i data-s="ok" title="50d ago &middot; 100%"></i><i data-s="ok" title="49d ago &middot; 100%"></i><i data-s="ok" title="48d ago &middot; 100%"></i><i data-s="ok" title="47d ago &middot; 100%"></i><i data-s="warn" title="46d ago &middot; 100.0%"></i><i data-s="ok" title="45d ago &middot; 100%"></i><i data-s="ok" title="44d ago &middot; 100%"></i><i data-s="ok" title="43d ago &middot; 100%"></i><i data-s="ok" title="42d ago &middot; 100%"></i><i data-s="ok" title="41d ago &middot; 100%"></i><i data-s="ok" title="40d ago &middot; 100%"></i><i data-s="ok" title="39d ago &middot; 100%"></i><i data-s="ok" title="38d ago &middot; 100%"></i><i data-s="ok" title="37d ago &middot; 100%"></i><i data-s="ok" title="36d ago &middot; 100%"></i><i data-s="ok" title="35d ago &middot; 100%"></i><i data-s="ok" title="34d ago &middot; 100%"></i><i data-s="ok" title="33d ago &middot; 100%"></i><i data-s="ok" title="32d ago &middot; 100%"></i><i data-s="ok" title="31d ago &middot; 100%"></i><i data-s="warn" title="30d ago &middot; 100.0%"></i><i data-s="warn" title="29d ago &middot; 100.0%"></i><i data-s="ok" title="28d ago &middot; 100%"></i><i data-s="ok" title="27d ago &middot; 100%"></i><i data-s="ok" title="26d ago &middot; 100%"></i><i data-s="ok" title="25d ago &middot; 100%"></i><i data-s="ok" title="24d ago &middot; 100%"></i><i data-s="ok" title="23d ago &middot; 100%"></i><i data-s="warn" title="22d ago &middot; 100.0%"></i><i data-s="ok" title="21d ago &middot; 100%"></i><i data-s="ok" title="20d ago &middot; 100%"></i><i data-s="ok" title="19d ago &middot; 100%"></i><i data-s="ok" title="18d ago &middot; 100%"></i><i data-s="ok" title="17d ago &middot; 100%"></i><i data-s="ok" title="16d ago &middot; 100%"></i><i data-s="ok" title="15d ago &middot; 100%"></i><i data-s="ok" title="14d ago &middot; 100%"></i><i data-s="ok" title="13d ago &middot; 100%"></i><i data-s="ok" title="12d ago &middot; 100%"></i><i data-s="ok" title="11d ago &middot; 100%"></i><i data-s="ok" title="10d ago &middot; 100%"></i><i data-s="ok" title="9d ago &middot; 100%"></i><i data-s="ok" title="8d ago &middot; 100%"></i><i data-s="ok" title="7d ago &middot; 100%"></i><i data-s="ok" title="6d ago &middot; 100%"></i><i data-s="ok" title="5d ago &middot; 100%"></i><i data-s="ok" title="4d ago &middot; 100%"></i><i data-s="ok" title="3d ago &middot; 100%"></i><i data-s="ok" title="2d ago &middot; 100%"></i><i data-s="ok" title="1d ago &middot; 100%"></i><i data-s="ok" title="today &middot; 100%"></i></div>
+  <div class="barlegend"><span>90d</span><span class="mono">100.000% uptime</span><span>now</span></div>
+</div><div class="grp">edge</div>
+<div>
+  <div class="svc" data-s="ok">
+    <span class="glyph">●</span>
+    <span class="name">cdn<small>static assets</small></span>
+    <span class="state">operational</span>
+    <span class="lat">41ms</span>
+    <svg class="spark" viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="120" height="22"/><polyline points="0.0,3.0 3.1,5.4 6.2,7.7 9.2,9.9 12.3,11.4 15.4,13.5 18.5,15.1 21.5,12.7 24.6,13.3 27.7,12.6 30.8,10.6 33.8,13.3 36.9,17.1 40.0,14.3 43.1,16.2 46.2,20.0 49.2,19.4 52.3,16.2 55.4,12.8 58.5,16.8 61.5,19.0 64.6,20.0 67.7,16.6 70.8,19.7 73.8,19.9 76.9,19.5 80.0,15.2 83.1,12.0 86.2,11.1 89.2,9.6 92.3,10.6 95.4,9.9 98.5,8.3 101.5,9.1 104.6,6.4 107.7,10.9 110.8,6.4 113.8,3.8 116.9,7.1 120.0,11.4"/></svg>
+  </div>
+  <div class="bars"><i data-s="ok" title="89d ago &middot; 100%"></i><i data-s="ok" title="88d ago &middot; 100%"></i><i data-s="ok" title="87d ago &middot; 100%"></i><i data-s="ok" title="86d ago &middot; 100%"></i><i data-s="ok" title="85d ago &middot; 100%"></i><i data-s="ok" title="84d ago &middot; 100%"></i><i data-s="ok" title="83d ago &middot; 100%"></i><i data-s="ok" title="82d ago &middot; 100%"></i><i data-s="ok" title="81d ago &middot; 100%"></i><i data-s="ok" title="80d ago &middot; 100%"></i><i data-s="ok" title="79d ago &middot; 100%"></i><i data-s="ok" title="78d ago &middot; 100%"></i><i data-s="ok" title="77d ago &middot; 100%"></i><i data-s="ok" title="76d ago &middot; 100%"></i><i data-s="ok" title="75d ago &middot; 100%"></i><i data-s="ok" title="74d ago &middot; 100%"></i><i data-s="ok" title="73d ago &middot; 100%"></i><i data-s="ok" title="72d ago &middot; 100%"></i><i data-s="ok" title="71d ago &middot; 100%"></i><i data-s="ok" title="70d ago &middot; 100%"></i><i data-s="ok" title="69d ago &middot; 100%"></i><i data-s="ok" title="68d ago &middot; 100%"></i><i data-s="ok" title="67d ago &middot; 100%"></i><i data-s="ok" title="66d ago &middot; 100%"></i><i data-s="ok" title="65d ago &middot; 100%"></i><i data-s="ok" title="64d ago &middot; 100%"></i><i data-s="ok" title="63d ago &middot; 100%"></i><i data-s="ok" title="62d ago &middot; 100%"></i><i data-s="ok" title="61d ago &middot; 100%"></i><i data-s="ok" title="60d ago &middot; 100%"></i><i data-s="ok" title="59d ago &middot; 100%"></i><i data-s="ok" title="58d ago &middot; 100%"></i><i data-s="ok" title="57d ago &middot; 100%"></i><i data-s="ok" title="56d ago &middot; 100%"></i><i data-s="ok" title="55d ago &middot; 100%"></i><i data-s="ok" title="54d ago &middot; 100%"></i><i data-s="ok" title="53d ago &middot; 100%"></i><i data-s="ok" title="52d ago &middot; 100%"></i><i data-s="ok" title="51d ago &middot; 100%"></i><i data-s="ok" title="50d ago &middot; 100%"></i><i data-s="ok" title="49d ago &middot; 100%"></i><i data-s="ok" title="48d ago &middot; 100%"></i><i data-s="ok" title="47d ago &middot; 100%"></i><i data-s="ok" title="46d ago &middot; 100%"></i><i data-s="ok" title="45d ago &middot; 100%"></i><i data-s="ok" title="44d ago &middot; 100%"></i><i data-s="ok" title="43d ago &middot; 100%"></i><i data-s="ok" title="42d ago &middot; 100%"></i><i data-s="ok" title="41d ago &middot; 100%"></i><i data-s="ok" title="40d ago &middot; 100%"></i><i data-s="ok" title="39d ago &middot; 100%"></i><i data-s="ok" title="38d ago &middot; 100%"></i><i data-s="ok" title="37d ago &middot; 100%"></i><i data-s="ok" title="36d ago &middot; 100%"></i><i data-s="ok" title="35d ago &middot; 100%"></i><i data-s="ok" title="34d ago &middot; 100%"></i><i data-s="ok" title="33d ago &middot; 100%"></i><i data-s="ok" title="32d ago &middot; 100%"></i><i data-s="ok" title="31d ago &middot; 100%"></i><i data-s="ok" title="30d ago &middot; 100%"></i><i data-s="ok" title="29d ago &middot; 100%"></i><i data-s="ok" title="28d ago &middot; 100%"></i><i data-s="ok" title="27d ago &middot; 100%"></i><i data-s="ok" title="26d ago &middot; 100%"></i><i data-s="ok" title="25d ago &middot; 100%"></i><i data-s="ok" title="24d ago &middot; 100%"></i><i data-s="ok" title="23d ago &middot; 100%"></i><i data-s="ok" title="22d ago &middot; 100%"></i><i data-s="ok" title="21d ago &middot; 100%"></i><i data-s="ok" title="20d ago &middot; 100%"></i><i data-s="ok" title="19d ago &middot; 100%"></i><i data-s="ok" title="18d ago &middot; 100%"></i><i data-s="ok" title="17d ago &middot; 100%"></i><i data-s="ok" title="16d ago &middot; 100%"></i><i data-s="ok" title="15d ago &middot; 100%"></i><i data-s="ok" title="14d ago &middot; 100%"></i><i data-s="ok" title="13d ago &middot; 100%"></i><i data-s="ok" title="12d ago &middot; 100%"></i><i data-s="warn" title="11d ago &middot; 100.0%"></i><i data-s="ok" title="10d ago &middot; 100%"></i><i data-s="ok" title="9d ago &middot; 100%"></i><i data-s="ok" title="8d ago &middot; 100%"></i><i data-s="ok" title="7d ago &middot; 100%"></i><i data-s="ok" title="6d ago &middot; 100%"></i><i data-s="ok" title="5d ago &middot; 100%"></i><i data-s="ok" title="4d ago &middot; 100%"></i><i data-s="ok" title="3d ago &middot; 100%"></i><i data-s="ok" title="2d ago &middot; 100%"></i><i data-s="ok" title="1d ago &middot; 100%"></i><i data-s="ok" title="today &middot; 100%"></i></div>
+  <div class="barlegend"><span>90d</span><span class="mono">100.000% uptime</span><span>now</span></div>
+</div>
+<div>
+  <div class="svc" data-s="warn">
+    <span class="glyph">◐</span>
+    <span class="name">webhooks<small>outbound delivery</small></span>
+    <span class="state">degraded</span>
+    <span class="lat">137ms</span>
+    <svg class="spark" viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="120" height="22"/><polyline points="0.0,16.8 3.1,15.1 6.2,12.9 9.2,11.3 12.3,9.8 15.4,8.4 18.5,9.7 21.5,7.1 24.6,5.7 27.7,5.8 30.8,8.8 33.8,8.0 36.9,10.9 40.0,9.8 43.1,6.5 46.2,5.9 49.2,3.0 52.3,3.0 55.4,4.9 58.5,6.5 61.5,6.0 64.6,4.7 67.7,4.4 70.8,3.5 73.8,3.8 76.9,4.1 80.0,3.6 83.1,4.2 86.2,7.1 89.2,7.2 92.3,10.6 95.4,7.4 98.5,10.9 101.5,12.5 104.6,15.2 107.7,14.3 110.8,13.2 113.8,14.8 116.9,18.0 120.0,20.0"/></svg>
+  </div>
+  <div class="bars"><i data-s="ok" title="89d ago &middot; 100%"></i><i data-s="ok" title="88d ago &middot; 100%"></i><i data-s="ok" title="87d ago &middot; 100%"></i><i data-s="ok" title="86d ago &middot; 100%"></i><i data-s="ok" title="85d ago &middot; 100%"></i><i data-s="ok" title="84d ago &middot; 100%"></i><i data-s="ok" title="83d ago &middot; 100%"></i><i data-s="ok" title="82d ago &middot; 100%"></i><i data-s="ok" title="81d ago &middot; 100%"></i><i data-s="ok" title="80d ago &middot; 100%"></i><i data-s="ok" title="79d ago &middot; 100%"></i><i data-s="ok" title="78d ago &middot; 100%"></i><i data-s="ok" title="77d ago &middot; 100%"></i><i data-s="ok" title="76d ago &middot; 100%"></i><i data-s="ok" title="75d ago &middot; 100%"></i><i data-s="ok" title="74d ago &middot; 100%"></i><i data-s="warn" title="73d ago &middot; 100.0%"></i><i data-s="ok" title="72d ago &middot; 100%"></i><i data-s="ok" title="71d ago &middot; 100%"></i><i data-s="ok" title="70d ago &middot; 100%"></i><i data-s="ok" title="69d ago &middot; 100%"></i><i data-s="ok" title="68d ago &middot; 100%"></i><i data-s="ok" title="67d ago &middot; 100%"></i><i data-s="ok" title="66d ago &middot; 100%"></i><i data-s="ok" title="65d ago &middot; 100%"></i><i data-s="ok" title="64d ago &middot; 100%"></i><i data-s="ok" title="63d ago &middot; 100%"></i><i data-s="ok" title="62d ago &middot; 100%"></i><i data-s="ok" title="61d ago &middot; 100%"></i><i data-s="ok" title="60d ago &middot; 100%"></i><i data-s="ok" title="59d ago &middot; 100%"></i><i data-s="ok" title="58d ago &middot; 100%"></i><i data-s="ok" title="57d ago &middot; 100%"></i><i data-s="ok" title="56d ago &middot; 100%"></i><i data-s="ok" title="55d ago &middot; 100%"></i><i data-s="ok" title="54d ago &middot; 100%"></i><i data-s="ok" title="53d ago &middot; 100%"></i><i data-s="ok" title="52d ago &middot; 100%"></i><i data-s="ok" title="51d ago &middot; 100%"></i><i data-s="ok" title="50d ago &middot; 100%"></i><i data-s="ok" title="49d ago &middot; 100%"></i><i data-s="ok" title="48d ago &middot; 100%"></i><i data-s="ok" title="47d ago &middot; 100%"></i><i data-s="ok" title="46d ago &middot; 100%"></i><i data-s="ok" title="45d ago &middot; 100%"></i><i data-s="ok" title="44d ago &middot; 100%"></i><i data-s="ok" title="43d ago &middot; 100%"></i><i data-s="ok" title="42d ago &middot; 100%"></i><i data-s="ok" title="41d ago &middot; 100%"></i><i data-s="ok" title="40d ago &middot; 100%"></i><i data-s="ok" title="39d ago &middot; 100%"></i><i data-s="ok" title="38d ago &middot; 100%"></i><i data-s="ok" title="37d ago &middot; 100%"></i><i data-s="ok" title="36d ago &middot; 100%"></i><i data-s="ok" title="35d ago &middot; 100%"></i><i data-s="ok" title="34d ago &middot; 100%"></i><i data-s="ok" title="33d ago &middot; 100%"></i><i data-s="ok" title="32d ago &middot; 100%"></i><i data-s="ok" title="31d ago &middot; 100%"></i><i data-s="ok" title="30d ago &middot; 100%"></i><i data-s="ok" title="29d ago &middot; 100%"></i><i data-s="ok" title="28d ago &middot; 100%"></i><i data-s="ok" title="27d ago &middot; 100%"></i><i data-s="warn" title="26d ago &middot; 100.0%"></i><i data-s="ok" title="25d ago &middot; 100%"></i><i data-s="ok" title="24d ago &middot; 100%"></i><i data-s="ok" title="23d ago &middot; 100%"></i><i data-s="ok" title="22d ago &middot; 100%"></i><i data-s="ok" title="21d ago &middot; 100%"></i><i data-s="ok" title="20d ago &middot; 100%"></i><i data-s="ok" title="19d ago &middot; 100%"></i><i data-s="ok" title="18d ago &middot; 100%"></i><i data-s="ok" title="17d ago &middot; 100%"></i><i data-s="ok" title="16d ago &middot; 100%"></i><i data-s="ok" title="15d ago &middot; 100%"></i><i data-s="ok" title="14d ago &middot; 100%"></i><i data-s="ok" title="13d ago &middot; 100%"></i><i data-s="warn" title="12d ago &middot; 100.0%"></i><i data-s="warn" title="11d ago &middot; 100.0%"></i><i data-s="ok" title="10d ago &middot; 100%"></i><i data-s="ok" title="9d ago &middot; 100%"></i><i data-s="ok" title="8d ago &middot; 100%"></i><i data-s="ok" title="7d ago &middot; 100%"></i><i data-s="ok" title="6d ago &middot; 100%"></i><i data-s="ok" title="5d ago &middot; 100%"></i><i data-s="ok" title="4d ago &middot; 100%"></i><i data-s="ok" title="3d ago &middot; 100%"></i><i data-s="ok" title="2d ago &middot; 100%"></i><i data-s="ok" title="1d ago &middot; 100%"></i><i data-s="warn" title="today &middot; 100.0%"></i></div>
+  <div class="barlegend"><span>90d</span><span class="mono">100.000% uptime</span><span>now</span></div>
+</div>
+      <div class="legend"><span data-s="ok"><b>●</b> operational</span><span data-s="warn"><b>◐</b> degraded</span><span data-s="partial"><b>◑</b> partial</span><span data-s="down"><b>✕</b> outage</span><span data-s="maint"><b>⚙</b> maintenance</span></div>
+    </div>
+  </div>
+  
+<aside>
+  <div class="panel">
+    <h2>signals</h2>
+    <div class="kpis">
+      <div class="kpi"><b data-s="down">1</b><span>open incidents</span></div>
+      <div class="kpi"><b>46m</b><span>elapsed</span></div>
+      <div class="kpi"><b data-s="partial">312ms</b><span>p50 api</span></div>
+      <div class="kpi"><b data-s="down">4.1%</b><span>5xx rate</span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>blast radius</h2>
+    <div class="pad stack tiny">
+      <div class="row" style="gap:8px"><span class="glyph" data-s="partial">◑</span><span>api</span>
+        <span class="faint mono" style="margin-left:auto">partial</span></div>
+      <div class="row" style="gap:8px"><span class="glyph" data-s="warn">◐</span><span>webhooks</span>
+        <span class="faint mono" style="margin-left:auto">queued 1.2k</span></div>
+      <div class="row" style="gap:8px"><span class="glyph" data-s="warn">◐</span><span>workers</span>
+        <span class="faint mono" style="margin-left:auto">backlog</span></div>
+      <div class="faint tiny" style="margin-top:4px">Sign-in, CDN and the dashboard are unaffected.</div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>notifications</h2>
+    <div class="pad stack tiny mono dim">
+      <div>1,284 subscribers</div>
+      <div>3 updates sent</div>
+      <div class="faint">next update by 15:55Z</div>
+    </div>
+  </div>
+</aside>
+</div>
+<footer class="foot">
+  <span>JSON: <a href="#">/api/v1/summary</a></span>
+  <span>Webhooks: HMAC-SHA256, timestamped</span>
+  <span>Press <kbd>?</kbd> for shortcuts</span>
+</footer>
+</main>
+
+<script>
+  // Three small pieces of behaviour, all of them load-bearing.
+
+  // 1. A clock that ticks. On a status page the age of the data is part of the
+  //    data: "updated 4s ago" and "updated 40 minutes ago" mean very different
+  //    things, and a static timestamp cannot tell you which you are looking at.
+  const since = Date.now();
+  const age = document.querySelector('[data-age]');
+  if (age) setInterval(() => {
+    const s = Math.floor((Date.now() - since) / 1000);
+    age.textContent = s < 60 ? s + 's ago' : Math.floor(s / 60) + 'm ago';
+  }, 1000);
+
+  // 2. Count the headline uptime up on arrival. Note which way the dependency
+  //    runs: the correct figure is already in the markup and this only animates
+  //    towards it. Rendering "0%" and relying on script to correct it would
+  //    mean a page claiming total unavailability whenever JavaScript is
+  //    blocked, slow or broken -- not a cosmetic failure on a status page.
+  const motionOk = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    const target = parseFloat(el.dataset.count);
+    if (!motionOk) return;
+    // Counts from 97% of the figure, not from zero, over 420ms.
+    //
+    // Status pages get screenshotted constantly -- into Slack, into tickets,
+    // into incident reviews -- and a capture taken mid-animation is a capture
+    // of whatever number happened to be on screen. Counting up from zero
+    // produced frames reading "36.277% uptime", which is not a number anyone
+    // should be able to paste anywhere. Starting near the target means every
+    // frame is plausible, and the effect still draws the eye.
+    const from = target * 0.97;
+    const started = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - started) / 420);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = (from + (target - from) * eased).toFixed(3) + '%';
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+
+  // 3. Keyboard shortcuts, because the audience for this design lives on them.
+  addEventListener('keydown', (e) => {
+    if (e.target.matches('input, textarea, select')) return;
+    const go = { s: 'mock-1.html', h: 'mock-4.html', b: 'mock-5.html', c: 'mock-6.html' }[e.key];
+    if (go) location.href = go;
+    if (e.key === '?') alert('s status  h history  b subscribe  c console');
+  });
+</script>
+</body>
+</html>

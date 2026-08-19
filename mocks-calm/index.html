@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calm &middot; design direction</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .tiles { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px,1fr)); gap:14px; margin-top:26px; }
+  .tile { display:flex; flex-direction:column; gap:5px; padding:19px; text-decoration:none;
+          background:var(--card); border:1px solid var(--rule); border-radius:13px;
+          box-shadow:var(--lift); transition:transform .14s ease; }
+  .tile:hover { transform:translateY(-3px); }
+  .tile b { font-family:var(--serif); font-size:17px; }
+</style></head>
+<body data-mood="ok">
+<div class="page">
+  <section class="verdict">
+    <div class="beacon" aria-hidden="true">
+      <span class="ring"></span><span class="ring"></span><span class="ring"></span><span class="core"></span>
+    </div>
+    <h1>Calm</h1>
+    <p class="since">A design direction</p>
+  </section>
+  <p class="quiet" style="max-width:58ch; margin:0 auto; text-align:center">
+    The status page as reassurance infrastructure. The person loading it is usually worried, so the page
+    answers in one enormous plain-English sentence, then explains what it means for them specifically.
+    Written for customers and support teams rather than for engineers.
+  </p>
+  <div class="tiles"><a class="tile" href="mock-1.html"><b>Everything working</b><span class="quiet tiny">mock-1.html</span></a><a class="tile" href="mock-2.html"><b>Something is wrong</b><span class="quiet tiny">mock-2.html</span></a><a class="tile" href="mock-3.html"><b>What happened</b><span class="quiet tiny">mock-3.html</span></a><a class="tile" href="mock-4.html"><b>The past 90 days</b><span class="quiet tiny">mock-4.html</span></a><a class="tile" href="mock-5.html"><b>Get told</b><span class="quiet tiny">mock-5.html</span></a><a class="tile" href="mock-6.html"><b>Planned work</b><span class="quiet tiny">mock-6.html</span></a></div>
+  <footer class="close">No web fonts, no images, no network. Honours prefers-reduced-motion.</footer>
+</div>
+</body></html>

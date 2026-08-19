@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Console &middot; Incident detail</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .review {
+    display:flex; gap:14px; align-items:center; flex-wrap:wrap;
+    padding:7px 20px; font-family:var(--mono); font-size:11px;
+    background:var(--bg-inset); border-bottom:1px solid var(--line); color:var(--text-faint);
+  }
+  .review a { color:var(--maint); text-decoration:none; }
+  .review .sp { flex:1; }
+</style>
+</head>
+<body data-state="partial">
+<div class="review">
+  <b>CONSOLE</b><span>Incident detail</span>
+  <span class="sp"></span>
+  <span>3/6</span><a href="mock-2.html">prev</a><a href="index.html">index</a><a href="mock-4.html">next</a>
+</div>
+
+<header class="top">
+  <div class="top-inner">
+    <span class="brand"><b>meridian</b><span>/status</span></span>
+    <svg class="pulse is-down" viewBox="0 0 54 14" aria-hidden="true">
+      <polyline class="pulse-run" points="0,7 10,7 13,2 16,12 19,7 30,7 33,4 36,10 39,7 54,7"/>
+    </svg>
+    <nav>
+      <a href="mock-1.html">Status</a>
+      <a href="mock-4.html">History</a>
+      <a href="mock-5.html">Subscribe</a>
+      <a href="mock-6.html">Console</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section class="headline" data-state="partial">
+  <span class="dot"></span>
+  <div>
+    <h1>Elevated API error rates</h1>
+    <div class="sub">inc_sfv023jzr08exgmy &middot; major &middot; checked <span data-age>just now</span></div>
+  </div>
+  <div class="right">
+    <b data-count="99.94">99.940%</b>
+    90-day uptime &middot; monitoring
+  </div>
+</section>
+<div class="cols">
+  <div>
+    <div class="panel">
+      <h2><span>timeline</span><span>3 updates</span></h2>
+      
+<article class="inc live">
+  <h3><a href="mock-3.html">Elevated API error rates</a></h3>
+  <div class="meta">
+    <span class="tag" data-s="partial">major</span>
+    <span>inc_sfv023jzr08exgmy</span>
+    <span>opened 14:38:12Z</span>
+    <span>46m elapsed</span>
+    <span>affects: api, webhooks</span>
+  </div>
+  
+<ul class="tl">
+  <li><span class="what" data-s="warn">monitoring</span><span class="when">15:24:06Z</span>
+    <p>Rollback complete. Error rate back to baseline (0.02%). Holding for 30 minutes before resolving.</p></li>
+  <li><span class="what" data-s="partial">identified</span><span class="when">14:52:41Z</span>
+    <p>Config change deployed 14:30Z rejects a subset of authenticated requests. Rolling back. Webhook
+       deliveries queued in this window retry automatically.</p></li>
+  <li><span class="what" data-s="down">investigating</span><span class="when">14:38:12Z</span>
+    <p>Elevated 5xx on api. Sign-in unaffected. Paging the on-call for platform.</p></li>
+</ul>
+</article>
+    </div>
+    <div class="panel">
+      <h2>impact window</h2>
+      <div class="pad stack">
+        <div class="row mono tiny">
+          <span class="faint">first seen</span><span>14:38:12Z</span>
+          <span class="faint">identified</span><span>+14m29s</span>
+          <span class="faint">mitigated</span><span>+45m54s</span>
+        </div>
+        <div class="bars" style="padding:0"><i data-s="ok" title="89d ago &middot; 100%"></i><i data-s="ok" title="88d ago &middot; 100%"></i><i data-s="ok" title="87d ago &middot; 100%"></i><i data-s="ok" title="86d ago &middot; 100%"></i><i data-s="ok" title="85d ago &middot; 100%"></i><i data-s="ok" title="84d ago &middot; 100%"></i><i data-s="ok" title="83d ago &middot; 100%"></i><i data-s="ok" title="82d ago &middot; 100%"></i><i data-s="ok" title="81d ago &middot; 100%"></i><i data-s="ok" title="80d ago &middot; 100%"></i><i data-s="ok" title="79d ago &middot; 100%"></i><i data-s="ok" title="78d ago &middot; 100%"></i><i data-s="ok" title="77d ago &middot; 100%"></i><i data-s="ok" title="76d ago &middot; 100%"></i><i data-s="ok" title="75d ago &middot; 100%"></i><i data-s="ok" title="74d ago &middot; 100%"></i><i data-s="ok" title="73d ago &middot; 100%"></i><i data-s="ok" title="72d ago &middot; 100%"></i><i data-s="ok" title="71d ago &middot; 100%"></i><i data-s="ok" title="70d ago &middot; 100%"></i><i data-s="ok" title="69d ago &middot; 100%"></i><i data-s="ok" title="68d ago &middot; 100%"></i><i data-s="ok" title="67d ago &middot; 100%"></i><i data-s="ok" title="66d ago &middot; 100%"></i><i data-s="ok" title="65d ago &middot; 100%"></i><i data-s="ok" title="64d ago &middot; 100%"></i><i data-s="ok" title="63d ago &middot; 100%"></i><i data-s="ok" title="62d ago &middot; 100%"></i><i data-s="warn" title="61d ago &middot; 100.0%"></i><i data-s="ok" title="60d ago &middot; 100%"></i><i data-s="ok" title="59d ago &middot; 100%"></i><i data-s="ok" title="58d ago &middot; 100%"></i><i data-s="ok" title="57d ago &middot; 100%"></i><i data-s="ok" title="56d ago &middot; 100%"></i><i data-s="ok" title="55d ago &middot; 100%"></i><i data-s="ok" title="54d ago &middot; 100%"></i><i data-s="ok" title="53d ago &middot; 100%"></i><i data-s="ok" title="52d ago &middot; 100%"></i><i data-s="ok" title="51d ago &middot; 100%"></i><i data-s="ok" title="50d ago &middot; 100%"></i><i data-s="ok" title="49d ago &middot; 100%"></i><i data-s="ok" title="48d ago &middot; 100%"></i><i data-s="ok" title="47d ago &middot; 100%"></i><i data-s="ok" title="46d ago &middot; 100%"></i><i data-s="ok" title="45d ago &middot; 100%"></i><i data-s="warn" title="44d ago &middot; 100.0%"></i><i data-s="ok" title="43d ago &middot; 100%"></i><i data-s="ok" title="42d ago &middot; 100%"></i><i data-s="ok" title="41d ago &middot; 100%"></i><i data-s="ok" title="40d ago &middot; 100%"></i><i data-s="ok" title="39d ago &middot; 100%"></i><i data-s="warn" title="38d ago &middot; 100.0%"></i><i data-s="ok" title="37d ago &middot; 100%"></i><i data-s="ok" title="36d ago &middot; 100%"></i><i data-s="ok" title="35d ago &middot; 100%"></i><i data-s="ok" title="34d ago &middot; 100%"></i><i data-s="ok" title="33d ago &middot; 100%"></i><i data-s="ok" title="32d ago &middot; 100%"></i><i data-s="ok" title="31d ago &middot; 100%"></i><i data-s="ok" title="30d ago &middot; 100%"></i><i data-s="ok" title="29d ago &middot; 100%"></i><i data-s="ok" title="28d ago &middot; 100%"></i><i data-s="ok" title="27d ago &middot; 100%"></i><i data-s="ok" title="26d ago &middot; 100%"></i><i data-s="ok" title="25d ago &middot; 100%"></i><i data-s="ok" title="24d ago &middot; 100%"></i><i data-s="ok" title="23d ago &middot; 100%"></i><i data-s="ok" title="22d ago &middot; 100%"></i><i data-s="ok" title="21d ago &middot; 100%"></i><i data-s="ok" title="20d ago &middot; 100%"></i><i data-s="ok" title="19d ago &middot; 100%"></i><i data-s="ok" title="18d ago &middot; 100%"></i><i data-s="ok" title="17d ago &middot; 100%"></i><i data-s="ok" title="16d ago &middot; 100%"></i><i data-s="ok" title="15d ago &middot; 100%"></i><i data-s="ok" title="14d ago &middot; 100%"></i><i data-s="ok" title="13d ago &middot; 100%"></i><i data-s="ok" title="12d ago &middot; 100%"></i><i data-s="ok" title="11d ago &middot; 100%"></i><i data-s="ok" title="10d ago &middot; 100%"></i><i data-s="ok" title="9d ago &middot; 100%"></i><i data-s="ok" title="8d ago &middot; 100%"></i><i data-s="ok" title="7d ago &middot; 100%"></i><i data-s="ok" title="6d ago &middot; 100%"></i><i data-s="ok" title="5d ago &middot; 100%"></i><i data-s="ok" title="4d ago &middot; 100%"></i><i data-s="ok" title="3d ago &middot; 100%"></i><i data-s="ok" title="2d ago &middot; 100%"></i><i data-s="ok" title="1d ago &middot; 100%"></i><i data-s="partial" title="today &middot; 96.9%"></i></div>
+        <div class="barlegend" style="padding:0"><span>90d</span><span class="mono">api</span><span>now</span></div>
+      </div>
+    </div>
+  </div>
+  <aside>
+    <div class="panel">
+      <h2>subscribe to this</h2>
+      <div class="pad stack">
+        <p class="tiny dim" style="margin:0">Get the next update the moment it posts.</p>
+        <input type="email" placeholder="you@example.com">
+        <button>Notify me</button>
+        <p class="tiny faint" style="margin:0">Confirmation required. One click to stop.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>machine readable</h2>
+      <div class="pad">
+        <div class="mono tiny dim">GET /api/v1/incidents/<br>&nbsp;&nbsp;inc_sfv023jzr08exgmy</div>
+      </div>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <span>JSON: <a href="#">/api/v1/summary</a></span>
+  <span>Webhooks: HMAC-SHA256, timestamped</span>
+  <span>Press <kbd>?</kbd> for shortcuts</span>
+</footer>
+</main>
+
+<script>
+  // Three small pieces of behaviour, all of them load-bearing.
+
+  // 1. A clock that ticks. On a status page the age of the data is part of the
+  //    data: "updated 4s ago" and "updated 40 minutes ago" mean very different
+  //    things, and a static timestamp cannot tell you which you are looking at.
+  const since = Date.now();
+  const age = document.querySelector('[data-age]');
+  if (age) setInterval(() => {
+    const s = Math.floor((Date.now() - since) / 1000);
+    age.textContent = s < 60 ? s + 's ago' : Math.floor(s / 60) + 'm ago';
+  }, 1000);
+
+  // 2. Count the headline uptime up on arrival. Note which way the dependency
+  //    runs: the correct figure is already in the markup and this only animates
+  //    towards it. Rendering "0%" and relying on script to correct it would
+  //    mean a page claiming total unavailability whenever JavaScript is
+  //    blocked, slow or broken -- not a cosmetic failure on a status page.
+  const motionOk = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    const target = parseFloat(el.dataset.count);
+    if (!motionOk) return;
+    // Counts from 97% of the figure, not from zero, over 420ms.
+    //
+    // Status pages get screenshotted constantly -- into Slack, into tickets,
+    // into incident reviews -- and a capture taken mid-animation is a capture
+    // of whatever number happened to be on screen. Counting up from zero
+    // produced frames reading "36.277% uptime", which is not a number anyone
+    // should be able to paste anywhere. Starting near the target means every
+    // frame is plausible, and the effect still draws the eye.
+    const from = target * 0.97;
+    const started = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - started) / 420);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = (from + (target - from) * eased).toFixed(3) + '%';
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+
+  // 3. Keyboard shortcuts, because the audience for this design lives on them.
+  addEventListener('keydown', (e) => {
+    if (e.target.matches('input, textarea, select')) return;
+    const go = { s: 'mock-1.html', h: 'mock-4.html', b: 'mock-5.html', c: 'mock-6.html' }[e.key];
+    if (go) location.href = go;
+    if (e.key === '?') alert('s status  h history  b subscribe  c console');
+  });
+</script>
+</body>
+</html>

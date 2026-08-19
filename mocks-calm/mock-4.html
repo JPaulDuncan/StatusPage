@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian &middot; The past 90 days</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .review {
+    display:flex; gap:14px; align-items:center; flex-wrap:wrap;
+    padding:9px 24px; font-size:13px; background:var(--card);
+    border-bottom:1px solid var(--rule); color:var(--ink-soft);
+  }
+  .review a { color:var(--maint); text-decoration:none; }
+  .review .sp { flex:1; }
+  .review b { color:var(--ink); letter-spacing:0.07em; text-transform:uppercase; font-size:11.5px; }
+</style>
+</head>
+<body data-mood="ok">
+<div class="review">
+  <b>Calm</b><span>The past 90 days</span>
+  <span class="sp"></span>
+  <span>4 of 6</span><a href="mock-3.html">Back</a><a href="index.html">Index</a><a href="mock-5.html">Next</a>
+</div>
+
+<div class="page">
+  <header class="masthead">
+    <a class="mark" href="mock-1.html">Meridian</a>
+    <nav>
+      <a href="mock-4.html">History</a>
+      <a href="mock-6.html">Planned work</a>
+      <a href="mock-5.html">Get told</a>
+    </nav>
+  </header>
+
+  <section class="verdict arrive">
+    <div class="beacon" aria-hidden="true">
+      <span class="ring"></span><span class="ring"></span><span class="ring"></span>
+      <span class="core"></span>
+    </div>
+    <h1>Five interruptions in 90 days</h1>
+    <p class="since">Working 99.94% of the time.</p>
+  </section>
+  <div class="note arrive">
+    <header><span>Everything that went wrong</span><span>Newest first</span></header>
+    <table class="past"><tr data-s="down"><td class="when">19 Aug</td><td><div class="row" style="gap:10px; margin-bottom:3px"><span class="pip"></span><a href="mock-3.html" style="font-weight:500">Some API requests were failing</a><span class="chip" style="margin-left:auto">1 hour 4 minutes</span></div><span class="quiet small">A configuration change turned away requests with a particular kind of token.</span></td></tr><tr data-s="warn"><td class="when">12 Aug</td><td><div class="row" style="gap:10px; margin-bottom:3px"><span class="pip"></span><a href="mock-3.html" style="font-weight:500">Search was slow</a><span class="chip" style="margin-left:auto">2 hours 11 minutes</span></div><span class="quiet small">Rebuilding the search index took longer than planned. Nothing was lost.</span></td></tr><tr data-s="maint"><td class="when">5 Aug</td><td><div class="row" style="gap:10px; margin-bottom:3px"><span class="pip"></span><a href="mock-3.html" style="font-weight:500">Planned storage move</a><span class="chip" style="margin-left:auto">4 hours</span></div><span class="quiet small">Announced a week ahead. Finished early, with no interruption.</span></td></tr><tr data-s="warn"><td class="when">28 Jul</td><td><div class="row" style="gap:10px; margin-bottom:3px"><span class="pip"></span><a href="mock-3.html" style="font-weight:500">Webhooks arrived late</a><span class="chip" style="margin-left:auto">3 hours 42 minutes</span></div><span class="quiet small">A backlog built up behind a slow customer endpoint. Everything queued was delivered.</span></td></tr><tr data-s="down"><td class="when">14 Jul</td><td><div class="row" style="gap:10px; margin-bottom:3px"><span class="pip"></span><a href="mock-3.html" style="font-weight:500">Nobody could sign in</a><span class="chip" style="margin-left:auto">1 hour 7 minutes</span></div><span class="quiet small">An expired certificate we were not watching. We watch it now, thirty days ahead.</span></td></tr>
+    </table>
+  </div>
+
+  <div class="note">
+    <header>How we count</header>
+    <div class="inner quiet small">
+      <p style="margin:0 0 10px">Time is measured from our first public update to the one that says it is
+      fixed &mdash; not from when we noticed internally. Where those differ, the gap is the interesting
+      number, and it belongs in the write-up rather than hidden in an average.</p>
+      <p style="margin:0">Planned work is listed here too, but it does not count against the percentage.
+      Work announced a week in advance is not an outage.</p>
+    </div>
+  </div>
+  <footer class="close">
+    <p>Updated automatically. <a href="#">Machine-readable version</a> for anyone building on top of this.</p>
+  </footer>
+</div>
+<script>
+  // The only script on the page, and nothing here is load-bearing: every value
+  // it touches is already correct in the markup. A status page that needs
+  // JavaScript to tell the truth has picked the wrong dependency.
+
+  // Relative time, refreshed in place. "20 minutes ago" ages badly on a tab
+  // left open since breakfast, and on this page the age of the news is part of
+  // the news.
+  const opened = Date.now() - 46 * 60 * 1000;
+  const el = document.querySelector('[data-ago]');
+  const phrase = (ms) => {
+    const m = Math.floor(ms / 60000);
+    if (m < 1) return 'just now';
+    if (m < 60) return m + (m === 1 ? ' minute ago' : ' minutes ago');
+    const h = Math.floor(m / 60);
+    return h + (h === 1 ? ' hour ago' : ' hours ago');
+  };
+  if (el) setInterval(() => { el.textContent = phrase(Date.now() - opened); }, 15000);
+</script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Console &middot; Subscribe</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .review {
+    display:flex; gap:14px; align-items:center; flex-wrap:wrap;
+    padding:7px 20px; font-family:var(--mono); font-size:11px;
+    background:var(--bg-inset); border-bottom:1px solid var(--line); color:var(--text-faint);
+  }
+  .review a { color:var(--maint); text-decoration:none; }
+  .review .sp { flex:1; }
+</style>
+</head>
+<body data-state="ok">
+<div class="review">
+  <b>CONSOLE</b><span>Subscribe</span>
+  <span class="sp"></span>
+  <span>5/6</span><a href="mock-4.html">prev</a><a href="index.html">index</a><a href="mock-6.html">next</a>
+</div>
+
+<header class="top">
+  <div class="top-inner">
+    <span class="brand"><b>meridian</b><span>/status</span></span>
+    <svg class="pulse" viewBox="0 0 54 14" aria-hidden="true">
+      <polyline class="pulse-run" points="0,7 10,7 13,2 16,12 19,7 30,7 33,4 36,10 39,7 54,7"/>
+    </svg>
+    <nav>
+      <a href="mock-1.html">Status</a>
+      <a href="mock-4.html">History</a>
+      <a href="mock-5.html">Subscribe</a>
+      <a href="mock-6.html">Console</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section class="headline" data-state="ok">
+  <span class="dot"></span>
+  <div>
+    <h1>Subscribe</h1>
+    <div class="sub">email, webhook, or poll the API &middot; checked <span data-age>just now</span></div>
+  </div>
+  <div class="right">
+    <b data-count="99.981">99.981%</b>
+    90-day uptime &middot; 1,284 subscribers
+  </div>
+</section>
+<div class="cols">
+  <div>
+    <div class="panel">
+      <h2>email</h2>
+      <div class="pad stack">
+        <div><label for="e">address</label><input id="e" type="email" placeholder="you@example.com"></div>
+        <div><label for="c">components (none = all)</label>
+          <select id="c" multiple size="5">
+            <option>api</option><option>web</option><option>auth</option>
+            <option>postgres</option><option>workers</option><option>search</option>
+            <option>cdn</option><option>webhooks</option>
+          </select></div>
+        <div><button>Subscribe</button></div>
+        <p class="tiny faint" style="margin:0">Double opt-in. Nothing is sent until you confirm, and one
+        click stops it for good.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>webhook</h2>
+      <div class="pad stack">
+        <div><label for="w">https endpoint</label><input id="w" type="text" placeholder="https://example.com/hooks/status"></div>
+        <div><button>Register</button></div>
+        <div class="mono tiny dim" style="border-left:2px solid var(--line); padding-left:11px">
+          X-StatusPage-Timestamp: 1767225600<br>
+          X-StatusPage-Signature: v1=&lt;hmac-sha256 of "ts.body"&gt;
+        </div>
+        <p class="tiny faint" style="margin:0">The timestamp is signed with the body, so a captured delivery
+        cannot be replayed. Reject anything outside a few minutes of skew.</p>
+      </div>
+    </div>
+  </div>
+  <aside>
+    <div class="panel">
+      <h2>or just poll</h2>
+      <div class="pad stack tiny mono dim">
+        <div><a href="#">GET /api/v1/status</a></div>
+        <div class="faint">{"indicator":"none"}</div>
+        <div style="margin-top:6px"><a href="#">GET /api/v1/summary</a></div>
+        <div class="faint">everything, one request, 15s cache</div>
+      </div>
+    </div>
+  </aside>
+</div>
+<footer class="foot">
+  <span>JSON: <a href="#">/api/v1/summary</a></span>
+  <span>Webhooks: HMAC-SHA256, timestamped</span>
+  <span>Press <kbd>?</kbd> for shortcuts</span>
+</footer>
+</main>
+
+<script>
+  // Three small pieces of behaviour, all of them load-bearing.
+
+  // 1. A clock that ticks. On a status page the age of the data is part of the
+  //    data: "updated 4s ago" and "updated 40 minutes ago" mean very different
+  //    things, and a static timestamp cannot tell you which you are looking at.
+  const since = Date.now();
+  const age = document.querySelector('[data-age]');
+  if (age) setInterval(() => {
+    const s = Math.floor((Date.now() - since) / 1000);
+    age.textContent = s < 60 ? s + 's ago' : Math.floor(s / 60) + 'm ago';
+  }, 1000);
+
+  // 2. Count the headline uptime up on arrival. Note which way the dependency
+  //    runs: the correct figure is already in the markup and this only animates
+  //    towards it. Rendering "0%" and relying on script to correct it would
+  //    mean a page claiming total unavailability whenever JavaScript is
+  //    blocked, slow or broken -- not a cosmetic failure on a status page.
+  const motionOk = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    const target = parseFloat(el.dataset.count);
+    if (!motionOk) return;
+    // Counts from 97% of the figure, not from zero, over 420ms.
+    //
+    // Status pages get screenshotted constantly -- into Slack, into tickets,
+    // into incident reviews -- and a capture taken mid-animation is a capture
+    // of whatever number happened to be on screen. Counting up from zero
+    // produced frames reading "36.277% uptime", which is not a number anyone
+    // should be able to paste anywhere. Starting near the target means every
+    // frame is plausible, and the effect still draws the eye.
+    const from = target * 0.97;
+    const started = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - started) / 420);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = (from + (target - from) * eased).toFixed(3) + '%';
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+
+  // 3. Keyboard shortcuts, because the audience for this design lives on them.
+  addEventListener('keydown', (e) => {
+    if (e.target.matches('input, textarea, select')) return;
+    const go = { s: 'mock-1.html', h: 'mock-4.html', b: 'mock-5.html', c: 'mock-6.html' }[e.key];
+    if (go) location.href = go;
+    if (e.key === '?') alert('s status  h history  b subscribe  c console');
+  });
+</script>
+</body>
+</html>

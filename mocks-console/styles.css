@@ -1,0 +1,346 @@
+/*
+ * "Console" - the status page as an operations instrument.
+ *
+ * Designed for the reader who wants data, not comfort: on-call engineers,
+ * platform teams, technical customers wiring this into their own dashboards.
+ * Dense, monospaced, dark by default, because that is the environment it sits
+ * beside at three in the morning.
+ *
+ * No web fonts and no images. A status page has to render when the CDN it
+ * normally leans on is part of the incident, so everything here is system
+ * fonts, CSS and inline SVG.
+ */
+
+:root {
+  color-scheme: dark light;
+
+  --bg:        #0a0d12;
+  --bg-raised: #11151d;
+  --bg-inset:  #070a0e;
+  --line:      #1e2530;
+  --line-soft: #161c25;
+  --text:      #d7dee9;
+  --text-dim:  #7d8798;
+  --text-faint:#4d5666;
+
+  --ok:      #3ddc97;
+  --warn:    #ffc046;
+  --partial: #ff8a4c;
+  --down:    #ff5f5f;
+  --maint:   #5aa9ff;
+
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg:        #f7f8fa;
+    --bg-raised: #ffffff;
+    --bg-inset:  #eef1f5;
+    --line:      #dde2e9;
+    --line-soft: #e8ecf1;
+    --text:      #16202e;
+    --text-dim:  #5b6676;
+    --text-faint:#8b95a4;
+    --ok:        #12996a;
+    --warn:      #b07d00;
+    --partial:   #d1620c;
+    --down:      #d33a3a;
+    --maint:     #2b6fd6;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px 72px; }
+
+/* ---------------------------------------------------------------- masthead */
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.top-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.brand { font-family: var(--mono); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+.brand b { color: var(--text); font-weight: 600; }
+.brand span { color: var(--text-faint); }
+
+.top nav { margin-left: auto; display: flex; gap: 18px; font-size: 13px; }
+.top nav a { color: var(--text-dim); text-decoration: none; }
+.top nav a:hover, .top nav a[aria-current] { color: var(--text); }
+
+/* The heartbeat: a two-second sweep that says the page itself is alive. It is
+ * the only purely decorative motion here, it is 12 pixels tall, and it stops
+ * entirely under prefers-reduced-motion. */
+.pulse { width: 54px; height: 14px; overflow: hidden; }
+.pulse polyline { fill: none; stroke: var(--ok); stroke-width: 1.5; }
+.pulse.is-down polyline { stroke: var(--down); }
+.pulse-run { stroke-dasharray: 120; stroke-dashoffset: 120; animation: sweep 2.4s linear infinite; }
+@keyframes sweep { to { stroke-dashoffset: -120; } }
+
+/* -------------------------------------------------------------- status head */
+
+.headline {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 34px 0 26px;
+  border-bottom: 1px solid var(--line);
+}
+.headline .dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  margin-top: 9px; flex: none;
+  background: var(--ok);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent);
+  animation: halo 2.8s ease-out infinite;
+}
+@keyframes halo {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent); }
+  70%  { box-shadow: 0 0 0 13px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.headline h1 { margin: 0; font-size: 27px; font-weight: 600; letter-spacing: -0.015em; }
+.headline .sub { color: var(--text-dim); font-size: 13px; margin-top: 5px; font-family: var(--mono); }
+.headline .right { margin-left: auto; text-align: right; font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
+.headline .right b { display: block; font-size: 21px; color: var(--text); font-weight: 500; }
+
+[data-state="ok"]       .dot { background: var(--ok);      color: var(--ok); }
+[data-state="warn"]     .dot { background: var(--warn);    color: var(--warn); }
+[data-state="partial"]  .dot { background: var(--partial); color: var(--partial); }
+[data-state="down"]     .dot { background: var(--down);    color: var(--down); }
+[data-state="maint"]    .dot { background: var(--maint);   color: var(--maint); }
+
+/* ------------------------------------------------------------------ columns */
+
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 26px; margin-top: 26px; }
+@media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+
+.panel { border: 1px solid var(--line); border-radius: 4px; background: var(--bg-raised); overflow: hidden; }
+.panel > h2 {
+  margin: 0;
+  padding: 11px 15px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-inset);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.panel + .panel { margin-top: 20px; }
+.panel .pad { padding: 15px; }
+
+/* ---------------------------------------------------------------- component */
+
+.grp {
+  padding: 9px 15px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  background: var(--bg-inset);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.svc {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 92px 64px 132px;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 15px;
+  border-bottom: 1px solid var(--line-soft);
+  position: relative;
+}
+.svc:last-child { border-bottom: none; }
+.svc:hover { background: color-mix(in srgb, var(--text) 3%, transparent); }
+@media (max-width: 720px) {
+  .svc { grid-template-columns: 18px minmax(0, 1fr) 78px; }
+  .svc .spark, .svc .lat { display: none; }
+}
+
+/* Status is a glyph as well as a colour. Roughly one man in twelve cannot rely
+ * on the colour alone, and "is it red or orange" is a terrible question to ask
+ * someone mid-incident. */
+.glyph { font-family: var(--mono); font-size: 13px; line-height: 1; text-align: center; }
+.svc .name { font-weight: 500; }
+.svc .name small { display: block; color: var(--text-faint); font-weight: 400; font-size: 11.5px; margin-top: 1px; }
+.svc .state { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+.svc .lat, .svc .up { font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); text-align: right; }
+
+[data-s="ok"]      { color: var(--ok); }
+[data-s="warn"]    { color: var(--warn); }
+[data-s="partial"] { color: var(--partial); }
+[data-s="down"]    { color: var(--down); }
+[data-s="maint"]   { color: var(--maint); }
+
+.spark { height: 22px; }
+.spark polyline { fill: none; stroke: currentColor; stroke-width: 1.25; opacity: 0.8; }
+.spark rect { fill: currentColor; opacity: 0.07; }
+
+/* -------------------------------------------------------------------- bars */
+
+.bars { display: flex; gap: 2px; align-items: stretch; height: 30px; padding: 0 15px 13px; }
+.bars i {
+  flex: 1 1 0;
+  border-radius: 1px;
+  background: var(--ok);
+  opacity: 0.85;
+  transition: opacity 0.12s, transform 0.12s;
+  transform-origin: bottom;
+}
+.bars i:hover { opacity: 1; transform: scaleY(1.12); }
+.bars i[data-s="warn"]    { background: var(--warn); }
+.bars i[data-s="partial"] { background: var(--partial); }
+.bars i[data-s="down"]    { background: var(--down); }
+.bars i[data-s="maint"]   { background: var(--maint); }
+.bars i[data-s="none"]    { background: var(--line); }
+.barlegend {
+  display: flex; justify-content: space-between;
+  padding: 0 15px 13px;
+  font-family: var(--mono); font-size: 10.5px; color: var(--text-faint);
+}
+
+/* ---------------------------------------------------------------- incident */
+
+.inc { padding: 15px; border-bottom: 1px solid var(--line-soft); position: relative; }
+.inc:last-child { border-bottom: none; }
+.inc.live::before {
+  content: "";
+  position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+  background: var(--down);
+  animation: breathe 2.2s ease-in-out infinite;
+}
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.28; } }
+
+.inc h3 { margin: 0 0 3px; font-size: 15px; font-weight: 600; }
+.inc h3 a { text-decoration: none; }
+.inc h3 a:hover { text-decoration: underline; }
+.inc .meta { font-family: var(--mono); font-size: 11px; color: var(--text-faint); display: flex; gap: 12px; flex-wrap: wrap; }
+.tag {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.09em; text-transform: uppercase;
+  border: 1px solid currentColor; border-radius: 2px; padding: 1px 5px;
+}
+
+.tl { margin: 13px 0 0; padding: 0 0 0 17px; border-left: 1px solid var(--line); list-style: none; }
+.tl li { position: relative; padding: 0 0 15px; }
+.tl li:last-child { padding-bottom: 0; }
+.tl li::before {
+  content: ""; position: absolute; left: -21px; top: 5px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--text-faint); box-shadow: 0 0 0 3px var(--bg-raised);
+}
+.tl li:first-child::before { background: var(--down); }
+.tl .when { font-family: var(--mono); font-size: 11px; color: var(--text-faint); }
+.tl .what { font-family: var(--mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; margin-right: 8px; }
+.tl p { margin: 4px 0 0; color: var(--text-dim); font-size: 13.5px; }
+
+/* ------------------------------------------------------------------- stats */
+
+.kpis { display: grid; grid-template-columns: 1fr 1fr; }
+.kpi { padding: 13px 15px; border-right: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+.kpi:nth-child(2n) { border-right: none; }
+.kpi b { display: block; font-family: var(--mono); font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.kpi span { font-size: 11px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.07em; }
+
+/* -------------------------------------------------------------------- misc */
+
+.legend { display: flex; gap: 15px; flex-wrap: wrap; padding: 12px 15px; font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
+.legend b { font-weight: 400; }
+
+table.log { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+table.log th {
+  text-align: left; padding: 9px 15px; font-size: 10px; letter-spacing: 0.11em;
+  text-transform: uppercase; color: var(--text-faint); border-bottom: 1px solid var(--line);
+  background: var(--bg-inset); font-weight: 400;
+}
+table.log td { padding: 9px 15px; border-bottom: 1px solid var(--line-soft); color: var(--text-dim); }
+table.log tr:hover td { background: color-mix(in srgb, var(--text) 3%, transparent); }
+table.log td.k { color: var(--text); }
+
+label { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 5px; }
+input[type=text], input[type=email], input[type=password], select, textarea {
+  width: 100%; padding: 9px 11px; font: inherit; font-family: var(--mono); font-size: 13px;
+  background: var(--bg-inset); color: var(--text);
+  border: 1px solid var(--line); border-radius: 3px;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--ok) 55%, transparent); outline-offset: 1px; }
+button {
+  font: inherit; font-family: var(--mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 9px 15px; border-radius: 3px; border: 1px solid var(--ok);
+  background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok);
+  cursor: pointer; transition: background 0.12s, transform 0.06s;
+}
+button:hover { background: color-mix(in srgb, var(--ok) 24%, transparent); }
+button:active { transform: translateY(1px); }
+button.ghost { border-color: var(--line); background: transparent; color: var(--text-dim); }
+
+.stack { display: grid; gap: 13px; }
+.row { display: flex; gap: 13px; flex-wrap: wrap; align-items: center; }
+.dim { color: var(--text-dim); }
+.faint { color: var(--text-faint); }
+.mono { font-family: var(--mono); }
+.tiny { font-size: 11.5px; }
+
+kbd {
+  font-family: var(--mono); font-size: 10.5px; padding: 1px 5px;
+  border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px;
+  background: var(--bg-inset); color: var(--text-dim);
+}
+
+footer.foot { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 11.5px; color: var(--text-faint); display: flex; gap: 18px; flex-wrap: wrap; }
+
+/*
+ * Entrance animation, applied to the panel and not to the rows inside it.
+ *
+ * A staggered per-row reveal looked lovely and was quietly wrong: with
+ * `backwards` fill each row sits at opacity 0 until its delay elapses, so
+ * anything capturing the page before the animation finishes -- a screenshot, a
+ * print, a slow device, a crawler, a dropped frame -- gets a component list
+ * that is simply not there. On the one page somebody loads *because* something
+ * is broken, content must never depend on an animation having run. So the whole
+ * panel fades once, starting immediately, and every row inside it is readable
+ * from the first frame.
+ */
+.settle { animation: settle 0.28s ease-out; }
+@keyframes settle { from { opacity: 0; transform: translateY(4px); } }
+
+/*
+ * Everything above is decoration. Someone who has asked their operating system
+ * to stop moving things has usually asked for a reason, and an outage page is
+ * the worst possible moment to ignore that.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
